@@ -1,0 +1,52 @@
+{
+  "contacts": [
+    {
+      "name": "Carlos Machuca",
+      "org": "Alaska SBDC AI Resource Program",
+      "why_high_leverage": "Highest leverage local contact for the Alaska AI ecosystem",
+      "last_touch": null,
+      "next_action": "Open a conversation and offer value before asking for anything",
+      "cadence_days": 21
+    },
+    {
+      "name": "ATIA Annual Convention",
+      "org": "Alaska Telecom and IT Association",
+      "why_high_leverage": "Key network target for Alaska AI positioning",
+      "last_touch": null,
+      "next_action": "Confirm attendance and identify two people to meet there",
+      "cadence_days": 30
+    },
+    {
+      "name": "The Boardroom",
+      "org": "Coworking space",
+      "why_high_leverage": "Physical anchor and network entry point on arrival",
+      "last_touch": null,
+      "next_action": "Reach out about membership and the local builder community",
+      "cadence_days": 45
+    },
+    {
+      "name": "ConocoPhillips Alaska",
+      "org": "Enterprise AI buyer",
+      "why_high_leverage": "Major enterprise AI buyer in state",
+      "last_touch": null,
+      "next_action": "Research their stated AI priorities for a relevant angle",
+      "cadence_days": 60
+    },
+    {
+      "name": "GCI",
+      "org": "Enterprise AI buyer",
+      "why_high_leverage": "Major enterprise AI buyer in state",
+      "last_touch": null,
+      "next_action": "Research their AI and connectivity initiatives",
+      "cadence_days": 60
+    },
+    {
+      "name": "JBER Eielson Clear data center initiative",
+      "org": "Strategic Alaska AI infrastructure",
+      "why_high_leverage": "Largest strategic AI infrastructure opportunity in state",
+      "last_touch": null,
+      "next_action": "Track public developments and identify a point of entry",
+      "cadence_days": 30
+    }
+  ]
+}

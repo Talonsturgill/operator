@@ -1,0 +1,9 @@
+{
+  "target_date": "2026-11-01",
+  "objective": "Relocate to Alaska and launch drone swarm search and rescue business",
+  "milestones": [
+    { "name": "Alaska.Ai positioned as recognized Alaska AI voice", "due": "2026-09-01", "status": "in_progress" },
+    { "name": "First drone swarm SAR hardware priced and sourced", "due": "2026-08-01", "status": "not_started" },
+    { "name": "Key Alaska relationships warm before arrival", "due": "2026-10-01", "status": "in_progress" }
+  ]
+}
