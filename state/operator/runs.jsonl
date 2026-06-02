@@ -1,0 +1,1 @@
+{"timestamp": "2026-06-02T00:35:05Z", "date": "2026-06-02", "candidates_scanned": 14, "items_surfaced": 3, "final_quality_score": 97, "iterations_used": 1, "delivery_mode": "gmail", "degradations": ["runs.jsonl missing, created from template", "sources.json absent, used default tiering", "faa.gov BVLOS page returned 403, Part 108 final-rule status spiked as unverified"]}

@@ -1,1 +1,25 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "sha256-73ab1876eae99cb9270ebaaf3ba894d1",
+      "title": "Air Force closes bid window on 4,700 acres for AI data centers at JBER, Eielson, and Clear",
+      "url": "https://www.airandspaceforces.com/usaf-land-ai-data-centers-three-alaska-bases/",
+      "date": "2026-05-29",
+      "surfaced_on": "2026-06-02"
+    },
+    {
+      "id": "sha256-b73382bfd3ec4224fea6d2fd39524a83",
+      "title": "NVIDIA makes Unitree H2 Plus its open Isaac GR00T humanoid reference robot on Jetson Thor",
+      "url": "https://nvidianews.nvidia.com/news/nvidia-open-humanoid-robot-reference-design",
+      "date": "2026-05-31",
+      "surfaced_on": "2026-06-02"
+    },
+    {
+      "id": "sha256-bc9a2bd1a64d156f8d85ebbc2de96d06",
+      "title": "Pentagon Crucible drone swarm trials set for June 22-26 with award downselects expected",
+      "url": "https://defensescoop.com/2026/03/31/pentagon-preparing-drone-swarm-crucible/",
+      "date": "2026-03-31",
+      "surfaced_on": "2026-06-02"
+    }
+  ]
+}
