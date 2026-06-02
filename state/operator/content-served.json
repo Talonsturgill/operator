@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-02",
+      "channel": "Alaska.Ai",
+      "hook": "The Air Force just closed bids on as many as twelve AI data centers across JBER, Eielson, and Clear. Every one of them lives or dies on power. Chugach already said it has no gas to serve a large data center, and that one sentence decides how many of these twelve ever get built."
+    }
+  ]
+}

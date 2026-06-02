@@ -1,1 +1,25 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "21eef7653675c3ea14cfff43f5a9796e3e4bdfa508a261004746b8681eb1f1f2",
+      "title": "Air Force closes bids on up to 12 AI data centers across JBER, Eielson, and Clear",
+      "url": "https://www.adn.com/alaska-news/military/2026/05/05/the-military-wants-to-host-data-centers-in-alaska-raising-questions-about-whether-theres-enough-gas-to-power-them/",
+      "date": "2026-05-05",
+      "surfaced_on": "2026-06-02"
+    },
+    {
+      "id": "8f6fc90c26d9872e9134643896da6f231ded6569a95adbf31a7af5e049e74780",
+      "title": "Nvidia picks Unitree for its first humanoid robot AI platform",
+      "url": "https://www.cnbc.com/2026/06/01/nvidia-unitree-humanoid-robotics-system-researchers.html",
+      "date": "2026-06-01",
+      "surfaced_on": "2026-06-02"
+    },
+    {
+      "id": "43448d7622fef30b95e9aa0a77118778e584af4f40eeb4bee85aa87cc3f726de",
+      "title": "Anthropic ships Opus 4.8 with Dynamic Workflows in research preview",
+      "url": "https://techcrunch.com/2026/05/28/anthropic-releases-opus-4-8-with-new-dynamic-workflow-tool/",
+      "date": "2026-05-28",
+      "surfaced_on": "2026-06-02"
+    }
+  ]
+}
