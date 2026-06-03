@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-03",
+      "channel": "Transform Labs",
+      "hook": "Intel just put the boring part of robotics on GitHub, and the boring part is the whole game. Teams stall on physical AI at the handoff from a trained model to a machine that has to move safely, and Intel just open-sourced that handoff with safety limits in the runtime."
+    }
+  ]
+}
