@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "b23cf294f57b24fd700a3d40911f0381726d3bb96d07d12c062c64912cedec34",
+      "title": "Intel open-sources physical AI deployment stack (OpenVINO Physical AI) at Computex 2026",
+      "url": "https://newsroom.intel.com/artificial-intelligence/computex-2026-an-intelligent-world-built-on-silicon",
+      "date": "2026-06-01",
+      "surfaced_on": "2026-06-03"
+    },
+    {
+      "id": "44df8f2b6b941c46c7cb70511214dad068ecfadb8dfeed34ceecbc25099f29a7",
+      "title": "Microsoft ships seven in-house MAI models and the Scout agent at Build 2026",
+      "url": "https://blogs.microsoft.com/blog/2026/06/02/microsoft-build-2026-be-yourself-at-work/",
+      "date": "2026-06-02",
+      "surfaced_on": "2026-06-03"
+    }
+  ]
+}
