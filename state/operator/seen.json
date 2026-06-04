@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "sha256-9f92ed805b9cbfc75a6139c9fba97673",
+      "title": "LeRobot critical unauthenticated RCE CVE-2026-25874 still unpatched at ICRA 2026",
+      "url": "https://thehackernews.com/2026/04/critical-cve-2026-25874-leaves-hugging.html",
+      "date": "2026-06-02",
+      "surfaced_on": "2026-06-04"
+    },
+    {
+      "id": "sha256-89ddfb070911200a49c6750ea9c8fca3",
+      "title": "ICRA 2026 Vienna makes aerial swarm autonomy a headline track",
+      "url": "https://www.bitcraze.io/2026/06/bitcraze-at-icra-2026-exploring-the-future-of-aerial-robot-swarms/",
+      "date": "2026-06-02",
+      "surfaced_on": "2026-06-04"
+    }
+  ]
+}

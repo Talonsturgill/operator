@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-04",
+      "channel": "Transform Labs",
+      "hook": "The open framework half of robotics now builds on has a 9.8 severity hole that lets an unauthenticated attacker run code straight into the joint control path, and the fix still hasn't shipped."
+    }
+  ]
+}
