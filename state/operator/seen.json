@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "51bd9b4217bf05f14e744ef834b609860170a72536e986445715e2aa587c4f05",
+      "title": "Stak Energy proposes 3GW gas-powered AI data center on Alaska's North Slope",
+      "url": "https://www.northernjournal.com/a-huge-data-center-could-rise-on-alaskas-north-slope/",
+      "date": "2026-05-14",
+      "surfaced_on": "2026-06-05"
+    },
+    {
+      "id": "8f6fc90c26d9872e9134643896da6f231ded6569a95adbf31a7af5e049e74780",
+      "title": "Nvidia builds GR00T Reference Humanoid on Unitree H2 Plus, buyable in October",
+      "url": "https://www.cnbc.com/2026/06/01/nvidia-unitree-humanoid-robotics-system-researchers.html",
+      "date": "2026-06-01",
+      "surfaced_on": "2026-06-05"
+    }
+  ]
+}
