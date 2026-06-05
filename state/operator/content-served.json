@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-05",
+      "channel": "Alaska.Ai",
+      "hook": "Alaska is about to trade stranded North Slope gas for AI compute, and almost nobody in the Lower 48 understands why that math works."
+    }
+  ]
+}
