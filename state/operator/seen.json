@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "46342ac43e72bda0bec45acc57d5c3faab41777e5639797e192a0b53841b3276",
+      "title": "FAA grants aircraft-agnostic BVLOS waiver across North Dakota's 5,000 square mile Vantis network",
+      "url": "https://dronelife.com/2026/06/02/vantis-bvlos-system-adds-new-partner-faa-waiver-across-5000-square-miles/",
+      "date": "2026-06-02",
+      "surfaced_on": "2026-06-06"
+    },
+    {
+      "id": "782d9de34d3215f68dcc8cce47406dc205f6bad4bb113d5c13535b28ffd305fa",
+      "title": "Edge drone autonomy that survives jamming fielded across 50-plus Ukrainian units (The Fourth Law TFL-1)",
+      "url": "https://www.defenseone.com/technology/2026/06/ukraine-robots-winning/413902/",
+      "date": "2026-06-02",
+      "surfaced_on": "2026-06-06"
+    }
+  ]
+}
