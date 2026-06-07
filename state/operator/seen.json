@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "sha256-6f5f499bbd760a9a7003f0b98a07269d",
+      "title": "Reuters investigation, Shield AI V-BAT crashed 50-plus times in 18 months, May 12 training accident severed a Romanian Navy officer's fingers",
+      "url": "https://www.usnews.com/news/world/articles/2026-06-05/drone-crashes-and-severed-fingers-at-a-13-billion-silicon-valley-military-startup",
+      "date": "2026-06-05",
+      "surfaced_on": "2026-06-07"
+    },
+    {
+      "id": "sha256-0f7ee13ed653c609f613aa420ae092de",
+      "title": "Generalist AI raised 400 million dollars at a 2 billion dollar valuation to build robot foundation models",
+      "url": "https://www.bloomberg.com/news/articles/2026-06-04/nvidia-backed-robotics-startup-generalist-ai-valued-at-2-billion",
+      "date": "2026-06-04",
+      "surfaced_on": "2026-06-07"
+    }
+  ]
+}
