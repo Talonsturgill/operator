@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-08",
+      "channel": "Transform Labs",
+      "hook": "Nvidia just signaled it will run its robot brain on anyone's body, and that single decision matters more than any humanoid demo you saw this spring."
+    }
+  ]
+}
