@@ -1,1 +1,25 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "url": "https://www.alaskasnewssource.com/2026/06/09/us-military-plans-lease-alaska-land-ai-data-centers-community-responds/",
+      "title": "Air Force lease proposal for AI data centers on three Alaska bases draws community response",
+      "date": "2026-06-08",
+      "id": "sha256-29023be3ab344a7b",
+      "surfaced_on": "2026-06-10"
+    },
+    {
+      "url": "https://www.anthropic.com/news/claude-fable-5-mythos-5",
+      "title": "Anthropic ships Claude Fable 5, first public Mythos-class model",
+      "date": "2026-06-09",
+      "id": "sha256-e11fcea9cd94bb20",
+      "surfaced_on": "2026-06-10"
+    },
+    {
+      "url": "https://www.cnbc.com/2026/06/01/nvidia-unitree-humanoid-robotics-system-researchers.html",
+      "title": "Nvidia, Unitree, Sharpa launch open Isaac GR00T humanoid reference design",
+      "date": "2026-06-01",
+      "id": "sha256-8f6fc90c26d9872e",
+      "surfaced_on": "2026-06-10"
+    }
+  ]
+}
