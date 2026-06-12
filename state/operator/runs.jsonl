@@ -1,0 +1,1 @@
+{"timestamp": "2026-06-12T08:10:00Z", "date": "2026-06-12", "candidates_scanned": 14, "items_surfaced": 1, "final_quality_score": 94, "iterations_used": 1, "delivery_mode": "gmail", "degradations": ["runs.jsonl missing, created fresh", "sources.json absent, default tiers used"]}
