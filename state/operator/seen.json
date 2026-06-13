@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "66c3bc5003e3079c91edbe0b1b7709e3130142c6191c86b6dbcb30da18ad7ce2",
+      "title": "XPRIZE Wildfire autonomous drone finals in Alaska June 15-25",
+      "url": "https://www.xprize.org/competitions/wildfire",
+      "date": "2026-06-13",
+      "surfaced_on": "2026-06-13"
+    },
+    {
+      "id": "4451730bc68802660084d2cb7b9adda9c129a13384bc3c85d212d07e6fbb212d",
+      "title": "Anthropic splits Agent SDK billing off the subscription June 15",
+      "url": "https://www.techtimes.com/articles/317625/20260602/anthropic-ends-subscription-subsidy-agents-june-15-credit-pool-replaces-flat-rate-access.htm",
+      "date": "2026-06-02",
+      "surfaced_on": "2026-06-13"
+    }
+  ]
+}
