@@ -47,6 +47,14 @@
       "last_touch": null,
       "next_action": "Track public developments and identify a point of entry",
       "cadence_days": 30
+    },
+    {
+      "name": "ACUASI (Alaska Center for Unmanned Aircraft Systems Integration, UAF)",
+      "org": "FAA-designated UAS test site at University of Alaska Fairbanks",
+      "why_high_leverage": "Highest leverage drone autonomy node in the state, hosting the XPRIZE Wildfire autonomous finals, direct entry point for the drone SAR thesis",
+      "last_touch": null,
+      "next_action": "Send a short note referencing the XPRIZE finals and ask one specific question about civilian access to their BVLOS test range",
+      "cadence_days": 30
     }
   ]
 }
