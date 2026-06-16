@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-16",
+      "channel": "Alaska.Ai",
+      "hook": "Right now on the ground in rural Alaska four teams are racing autonomous aircraft to find and kill wildfires with no human at the controls, and the capability they prove here this month is the same one a drone search and rescue network across the state would run on."
+    }
+  ]
+}
