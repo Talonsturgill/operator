@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "14cb90463811c82cb7400b1f2dbf4d8f1cfe80a86dc4084c145e9853d247ca09",
+      "title": "Air Force opens 4,700 Alaska acres on three bases for AI data centers, responses due June 29",
+      "url": "https://www.af.mil/News/Article-Display/Article/4456660/daf-takes-steps-for-potential-alaskan-ai-data-centers/",
+      "date": "2026-06-09",
+      "surfaced_on": "2026-06-17"
+    },
+    {
+      "id": "292f568096f6751795b11452afffd311f8718dbde73fbc2f5eb828711184feb6",
+      "title": "Anthropic June 15 Agent SDK billing split announced then reportedly paused",
+      "url": "https://thenewstack.io/anthropic-agent-sdk-credits/",
+      "date": "2026-06-15",
+      "surfaced_on": "2026-06-17"
+    }
+  ]
+}
