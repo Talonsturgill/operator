@@ -1,1 +1,11 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "sha256-c8e53ac72432241d5ffeefc9ab9dec25",
+      "title": "Pentagon adds Unitree, Autel, Robosense to 1260H Chinese military companies list, procurement ban effective June 30",
+      "url": "https://media.defense.gov/2026/Jun/08/2003945537/-1/-1/1/ENTITIES-IDENTIFIED-AS-CHINESE-MILITARY-COMPANIES-OPERATING-IN-THE-UNITED-STATES-IN-ACCORDANCE-WITH-SECTION-1260H.PDF",
+      "date": "2026-06-08",
+      "surfaced_on": "2026-06-18"
+    }
+  ]
+}
