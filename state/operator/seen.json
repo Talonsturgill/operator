@@ -1,1 +1,11 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "sha256-294d448977a5b6679c856b76faea95d8",
+      "title": "Air Force clears first Collaborative Combat Aircraft for production, picks General Atomics FQ-42A and Anduril FQ-44A",
+      "url": "https://www.anduril.com/news/anduril-wins-production-contract-for-u-s-air-force-cca-program",
+      "date": "2026-06-17",
+      "surfaced_on": "2026-06-19"
+    }
+  ]
+}
