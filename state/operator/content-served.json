@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-20",
+      "channel": "Alaska.Ai",
+      "hook": "The Army spent this winter proving most small drones you can buy off the shelf are near useless in an Alaska cold snap, batteries falling to ten minutes below minus twenty, which is the whole reason Alaska should build its own cold weather autonomy rather than import it."
+    }
+  ]
+}
