@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-21",
+      "channel": "Alaska.Ai",
+      "hook": "Alaska already runs one of the most advanced drone emergency networks in the country, close to a hundred connected assets on edge compute, and the one mission it still cannot do on its own is autonomous search and rescue."
+    }
+  ]
+}

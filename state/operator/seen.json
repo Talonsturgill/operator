@@ -1,1 +1,18 @@
-{ "items": [] }
+{
+  "items": [
+    {
+      "id": "bc9a2bd1a64d156f8d85ebbc",
+      "title": "Pentagon Crucible 2 drone swarm autonomy demonstration June 22-26 Camp Blanding",
+      "url": "https://defensescoop.com/2026/03/31/pentagon-preparing-drone-swarm-crucible/",
+      "date": "2026-03-31",
+      "surfaced_on": "2026-06-21"
+    },
+    {
+      "id": "75e90a312a369a88d4ee2bc0",
+      "title": "Alaska DOT&PF drone emergency network on Armada edge compute",
+      "url": "https://www.armada.ai/alaska",
+      "date": "2026-04-01",
+      "surfaced_on": "2026-06-21"
+    }
+  ]
+}
