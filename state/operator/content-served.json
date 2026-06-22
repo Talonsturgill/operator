@@ -1,1 +1,9 @@
-{ "angles": [] }
+{
+  "angles": [
+    {
+      "date": "2026-06-22",
+      "channel": "Transform Labs",
+      "hook": "The Pentagon started grading drone swarms in the field today, and the bar is brutal, four or more aircraft finishing a full mission with no human in the loop and no central controller, and whoever proves that coordination layer first owns the software every future autonomous program ends up renting."
+    }
+  ]
+}
