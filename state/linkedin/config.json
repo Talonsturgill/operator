@@ -1,0 +1,8 @@
+{
+  "posting_enabled": false,
+  "profile": "default",
+  "target": "personal",
+  "cadence_days": 3,
+  "min_days_between_posts": 2,
+  "note": "posting_enabled stays false until Talon says yes to switching it on. When false every run drafts and reports, and nothing is sent."
+}
