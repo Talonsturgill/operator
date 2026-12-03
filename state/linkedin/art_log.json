@@ -1,1 +1,10 @@
-[]
+[
+  {
+    "date": "2026-12-03",
+    "direction": "phosphor-ledger",
+    "medium": "instrument",
+    "palette": "phosphor-green",
+    "composition": "strip-chart",
+    "thumb": "2026-12-03-phosphor-ledger.png"
+  }
+]

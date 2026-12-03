@@ -77,7 +77,7 @@ A designed PDF carousel of 9 to 12 portrait pages at 1080 by 1350 is the default
 
 ## The read a stranger would give it
 
-Before publishing, read the post as a stranger scrolling past. Each of these must be true, or rewrite.
+Before saving the draft, read the post as a stranger scrolling past. Each of these must be true, or rewrite.
 
 * A builder who never heard of Talon gets the story from the first two lines.
 * It holds one true detail nobody else could have written.

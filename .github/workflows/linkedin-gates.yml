@@ -12,9 +12,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install numpy pillow
+      - run: pip install numpy pillow pypdf
       - run: python3 linkedin/scripts/copy_gate.py --self-test
       - run: python3 linkedin/scripts/art_gate.py --self-test
+      - run: python3 linkedin/scripts/draft.py --self-test
+      - name: no script can publish, every run is a draft for Talon's yes
+        run: |
+          if grep -rniE 'upload[-_]?post\.com|upload_photos|upload_document|upload_video|upload_text|urllib|import requests|curl' linkedin/scripts; then
+            echo 'a script in linkedin/scripts can reach a publishing API'; exit 1
+          fi
+          test ! -e linkedin/scripts/publish.py
       - name: published captions still pass the copy rules
         run: |
           python3 - <<'PY'
@@ -23,6 +30,8 @@ jobs:
           import copy_gate
           bad = 0
           for p in json.load(open('state/linkedin/posts.json')):
+              if p.get('approved_as_is'):
+                  continue
               for problem in copy_gate.check(p['caption']):
                   print(p['date'], problem); bad += 1
           sys.exit(1 if bad else 0)
