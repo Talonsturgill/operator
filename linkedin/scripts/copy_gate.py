@@ -61,15 +61,13 @@ PRIVATE = [
     'my dad', 'diagnos', 'therapy', 'rent', 'landlord', 'georgetown', 'winter park', 'yoshi',
 ]
 
-# The audience is business owners and people in government with no tech background.
-# Builder shorthand loses them in the first line, so these words never reach a post.
+# Readers build with AI but have never seen these projects. Names from inside them lose
+# the reader in the first line, so these never reach a post.
 JARGON = [
-    'harness', 'repo', 'repos', 'repository', 'pipeline', 'prompt', 'retriev', 'baseline',
-    'regression', 'deploy', 'endpoint', 'schema', 'ledger', 'commit', 'merge', 'pull request',
-    'ci', 'api', 'llm', 'json', 'gate', 'gates', 'ask box', 'county questions', 'false positive',
-    'test suite', 'agentic', 'orchestrat', 'token', 'eval', 'evals', 'cron', 'fallback',
-    'corpus', 'dossier', 'n=', 'stack trace', 'codebase', 'refactor', 'backend', 'frontend',
+    'harness', 'gate', 'gates', 'ask box', 'county questions', 'ledger', 'dossier', 'corpus',
+    'n=', 'retriev', 'gold set', 'ownership map',
 ]
+MAX_COMMAS_PER_100_WORDS = 5   # owner rule: about 10 percent fewer commas than natural
 
 ALLOWED_URL_HOSTS = ('texasaidocket.com', 'alaskaaihq.com', 'github.com/talonsturgill')
 
@@ -152,7 +150,10 @@ def check(caption, evidence=None, posts=None):
     for term in JARGON:
         tail = r'(?![\w-])' if term[-1].isalpha() and term not in ('retriev', 'orchestrat') else ''
         if re.search(r'(?<![\w-])' + re.escape(term) + tail, low):
-            problems.append('insider word a business owner would not know, ' + term)
+            problems.append('insider word from inside the project, ' + term)
+    commas = text.count(',')
+    if count and commas * 100.0 / count > MAX_COMMAS_PER_100_WORDS:
+        problems.append('too many commas, %d in %d words (max %d per 100)' % (commas, count, MAX_COMMAS_PER_100_WORDS))
 
     urls = URL.findall(text)
     if len(urls) > 1:
@@ -235,13 +236,14 @@ def self_test():
     must_fail('repeat', GOOD, posts=[{'date': '2026-12-02', 'caption': GOOD}], expect='repeats')
     must_fail('loop reference', GOOD.replace('the AI system I built', 'the adversarial loop I built'), expect='slop')
     must_fail('insider word', GOOD.replace('daily checkup', 'test harness'), expect='insider word')
+    must_fail('commas', GOOD.replace('It was wrong the whole time.', 'It was, frankly, wrong, again, and again, the whole time.'), expect='commas')
     must_fail('insider word, ask box', GOOD.replace("answers people's questions", 'has an ask box'), expect='insider word')
     if failures:
         print('SELF-TEST FAILED')
         for f in failures:
             print(' -', f)
         return 1
-    print('self-test passed, %d red cases and 1 green case' % 18)
+    print('self-test passed, %d red cases and 1 green case' % 19)
     return 0
 
 
