@@ -1,8 +1,9 @@
 {
-  "posting_enabled": false,
+  "mode": "draft_for_approval",
   "profile": "default",
   "target": "personal",
   "cadence_days": 3,
   "min_days_between_posts": 2,
-  "note": "posting_enabled stays false until Talon says yes to switching it on. When false every run drafts and reports, and nothing is sent."
+  "drafts_root": "/mnt/project-files/linkedin",
+  "note": "Runs never publish. Each run saves one draft under drafts_root and stops. A draft goes out only after Talon says yes to that exact caption and carousel, and whoever publishes it writes posted.json into its folder."
 }

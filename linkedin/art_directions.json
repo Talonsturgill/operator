@@ -28,6 +28,7 @@
     {"id": "museum-specimen", "medium": "still-life", "palette": "gallery-grey", "composition": "centered-object", "brief": "A single object displayed like a museum specimen on a plinth under soft light, a tiny catalog label with real facts."},
     {"id": "aurora-long-exposure", "medium": "light", "palette": "aurora-night", "composition": "horizon", "brief": "Night horizon with long exposure light trails or aurora bands generated from a real time series, for Alaska stories."},
     {"id": "texas-letterpress", "medium": "print", "palette": "letterpress-red-navy", "composition": "show-card", "brief": "Wood type letterpress show card, uneven ink, deep impression, mixed wood type sizes stating one real fact."},
-    {"id": "x-ray-scan", "medium": "scan", "palette": "radiograph-blue", "composition": "centered-object", "brief": "Radiograph of a machine or document showing the hidden part that failed, blue-white film look, measurement marks."}
+    {"id": "x-ray-scan", "medium": "scan", "palette": "radiograph-blue", "composition": "centered-object", "brief": "Radiograph of a machine or document showing the hidden part that failed, blue-white film look, measurement marks."},
+    {"id": "phosphor-ledger", "medium": "instrument", "palette": "phosphor-green", "composition": "strip-chart", "brief": "Dark lab instrument. One glowing trace runs unbroken across every page of a carousel and turns red where the real failure hid, with magnified readouts of the real numbers. First used on the December 3 2026 post."}
   ]
 }
