@@ -61,6 +61,16 @@ PRIVATE = [
     'my dad', 'diagnos', 'therapy', 'rent', 'landlord', 'georgetown', 'winter park', 'yoshi',
 ]
 
+# The audience is business owners and people in government with no tech background.
+# Builder shorthand loses them in the first line, so these words never reach a post.
+JARGON = [
+    'harness', 'repo', 'repos', 'repository', 'pipeline', 'prompt', 'retriev', 'baseline',
+    'regression', 'deploy', 'endpoint', 'schema', 'ledger', 'commit', 'merge', 'pull request',
+    'ci', 'api', 'llm', 'json', 'gate', 'gates', 'ask box', 'county questions', 'false positive',
+    'test suite', 'agentic', 'orchestrat', 'token', 'eval', 'evals', 'cron', 'fallback',
+    'corpus', 'dossier', 'n=', 'stack trace', 'codebase', 'refactor', 'backend', 'frontend',
+]
+
 ALLOWED_URL_HOSTS = ('texasaidocket.com', 'alaskaaihq.com', 'github.com/talonsturgill')
 
 NUMBER = re.compile(r'(?<![\w.])\$?\d[\d,]*(?:\.\d+)?%?')
@@ -139,6 +149,11 @@ def check(caption, evidence=None, posts=None):
         if re.search(r'(?<![\w-])' + re.escape(term), low):
             problems.append('private or work term, ' + term)
 
+    for term in JARGON:
+        tail = r'(?![\w-])' if term[-1].isalpha() and term not in ('retriev', 'orchestrat') else ''
+        if re.search(r'(?<![\w-])' + re.escape(term) + tail, low):
+            problems.append('insider word a business owner would not know, ' + term)
+
     urls = URL.findall(text)
     if len(urls) > 1:
         problems.append('more than one link')
@@ -173,19 +188,20 @@ def check(caption, evidence=None, posts=None):
 
 
 GOOD = (
-    "There is a file in my Texas AI Docket repo called How this machine has lied to itself. It holds 77 "
-    "entries, and every one is a fault that shipped while every check was green. For a week, 58 of 61 county "
-    "questions in the site's ask box stopped pulling their own county's record. The test harness printed all "
-    "passed every day, because it compared totals, and a total sliding from 98.3 to 90.7 looked like drift. "
-    "The county score had fallen from 100 to 4.9.\n\n"
-    "Every entry now has a gate that was replayed against the original defect and watched go red. The agents "
-    "that run the docket read this file before they touch a check.\n\n"
-    "A gate you have never seen fail is a decoration."
+    "For a week, the AI system I built told me each morning everything was working. It was wrong the whole "
+    "time. My public website tracks AI projects across Texas and answers people's questions. When someone "
+    "asked about construction in their county, it quietly stopped reading that county's records, in 58 of 61 "
+    "counties.\n\n"
+    "Its daily checkup only graded the average, which barely moved. Underneath, those answers went from using "
+    "the right records every time to about 1 in 20.\n\n"
+    "AI lies until you enforce it. Now every new check has to catch the real failure before I trust it. If an "
+    "AI tool in your business says all is well, make it prove it can catch something first.\n\n"
+    "A warning light you've never seen turn on is a sticker."
 )
 GOOD_EVIDENCE = [{
-    'source': 'Talonsturgill/TexasAIDocket knowledge/shared/GATE_LESSONS.md',
-    'quote': '77 entries. Fifty eight of sixty one (58 of 61) county construction questions. '
-             'sent 98.3 -> 90.7. construction 100 -> 4.9. first time in a week.',
+    'source': 'Talonsturgill/TexasAIDocket knowledge/shared/GATE_LESSONS.md lesson 73',
+    'quote': 'A whole family of questions went dark for a week. Fifty eight of sixty one (58 of 61) county '
+             'construction questions. construction n=61 sent 4.9% (about 1 in 20).',
 }]
 
 
@@ -201,29 +217,31 @@ def self_test():
     good = check(GOOD, GOOD_EVIDENCE)
     if good:
         failures.append('known-good post failed, ' + '; '.join(good))
-    must_fail('em dash', GOOD.replace('drift.', 'drift — mostly.'), expect='em dash')
-    must_fail('semicolon', GOOD.replace('drift.', 'drift; it was not.'), expect='semicolon')
-    must_fail('colon', GOOD.replace('drift.', 'drift: it was not.'), expect='colon')
-    must_fail('pattern', GOOD.replace('a decoration', 'a pattern'), expect='pattern')
-    must_fail('contrast', GOOD.replace('A gate you have never seen fail is a decoration.',
-                                       "It's not a test suite, it's a decoration."), expect='construction')
+    must_fail('em dash', GOOD.replace('barely moved.', 'barely moved \u2014 mostly.'), expect='em dash')
+    must_fail('semicolon', GOOD.replace('barely moved.', 'barely moved; it slid.'), expect='semicolon')
+    must_fail('colon', GOOD.replace('barely moved.', 'barely moved: it slid.'), expect='colon')
+    must_fail('pattern', GOOD.replace('a sticker', 'a pattern'), expect='pattern')
+    must_fail('contrast', GOOD.replace("A warning light you've never seen turn on is a sticker.",
+                                       "It's not a warning light, it's a sticker."), expect='construction')
     must_fail('emoji', GOOD + ' \U0001F680', expect='emoji')
     must_fail('question hook', 'Ever wonder why tests lie? ' + GOOD, expect='question')
     must_fail('short opening', 'Short.\n\n' + GOOD, expect='opening paragraph')
     must_fail('length', GOOD + (' more words here' * 30), expect='too long')
-    must_fail('slop', GOOD.replace('looked like drift', 'looked like a game changer'), expect='slop')
-    must_fail('private', GOOD.replace('Texas AI Docket repo', 'Redhawk repo'), expect='private')
-    must_fail('ungrounded number', GOOD.replace('77 entries', '81 entries'), expect='number not found')
+    must_fail('slop', GOOD.replace('quietly stopped', 'seamlessly stopped'), expect='slop')
+    must_fail('private', GOOD.replace('My public website', 'My Redhawk website'), expect='private')
+    must_fail('ungrounded number', GOOD.replace('58 of 61', '57 of 61'), expect='number not found')
     must_fail('foreign link', GOOD + ' https://example.com/x', expect='link to a site')
     must_fail('hashtag', GOOD + ' #AI', expect='hashtag')
     must_fail('repeat', GOOD, posts=[{'date': '2026-12-02', 'caption': GOOD}], expect='repeats')
-    must_fail('loop reference', GOOD.replace('The agents', 'The adversarial loop agents'), expect='slop')
+    must_fail('loop reference', GOOD.replace('the AI system I built', 'the adversarial loop I built'), expect='slop')
+    must_fail('insider word', GOOD.replace('daily checkup', 'test harness'), expect='insider word')
+    must_fail('insider word, ask box', GOOD.replace("answers people's questions", 'has an ask box'), expect='insider word')
     if failures:
         print('SELF-TEST FAILED')
         for f in failures:
             print(' -', f)
         return 1
-    print('self-test passed, %d red cases and 1 green case' % 16)
+    print('self-test passed, %d red cases and 1 green case' % 18)
     return 0
 
 
