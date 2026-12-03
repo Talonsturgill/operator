@@ -27,7 +27,7 @@ Write `out/evidence.json` as a list of `{"source": ..., "quote": ...}`. Each quo
 
 ## 4. Caption
 
-Write the post for the reader named in the plan, a business owner or a government worker with no tech background. Open on what happened to people, in their words, never on a file, a tool or a term from the code. Then run
+Write the post for the reader named in the plan, someone who builds with AI or follows it closely and has never seen these projects. Open on a claim worth arguing with, then the story in plain words, never a file, a tool or a name from inside the code. Then run
 
 ```
 python3 linkedin/scripts/copy_gate.py --caption out/caption.txt --evidence out/evidence.json --posts state/linkedin/posts.json
@@ -35,7 +35,7 @@ python3 linkedin/scripts/copy_gate.py --caption out/caption.txt --evidence out/e
 
 Fix what it reports and run it again. After three red runs, skip and report.
 
-When the gate is green, do the plain-language test from the plan. Read each sentence as the owner of a ten-person HVAC company and then as a county clerk, rewrite any sentence either would not follow or would not care about, then read the whole post aloud and rewrite anything that sounds like a report or a robot. Run the gate again after any rewrite. If the post still reads as insider talk after two rewrites, skip and report.
+When the gate is green, do the outsider test from the plan. Read each sentence as an engineer at another company who builds with agents and then as a founder who follows AI but doesn't code, rewrite any sentence either would not follow or would not care about, then read the whole post aloud and rewrite anything that sounds like a report or a robot. Run the gate again after any rewrite. If the post still reads as insider talk after two rewrites, skip and report.
 
 ## 5. Artwork
 
@@ -70,4 +70,4 @@ Commit `state/linkedin/` and `linkedin/renders/<date>.py` to main of Talonsturgi
 
 ## 8. Report
 
-Two or three plain sentences. Say whether it posted, was drafted because posting is off, or skipped. Give the hook in one sentence and what the artwork shows in one sentence. When it posted, give the LinkedIn link. When drafted, include the full caption so it can be read aloud, attach the image, and add one line each on what the business owner and the county clerk take away from it.
+Two or three plain sentences. Say whether it posted, was drafted because posting is off, or skipped. Give the hook in one sentence and what the artwork shows in one sentence. When it posted, give the LinkedIn link. When drafted, include the full caption so it can be read aloud, attach the image, and add one line each on what the outside engineer and the founder take away from it.
