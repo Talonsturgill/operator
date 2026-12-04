@@ -7,6 +7,7 @@
     "caption": "A test you've never seen fail is decoration.\n\nI learned this the hard way. One of my personal projects is a team of AI agents that track AI decisions in Texas and answer questions about them. Every day the agents graded their own work. Every day, they passed.\n\nFor a week, they were wrong.\n\nOne whole category of questions had collapsed, from right every time to right less than 5% of the time. Nobody noticed, because the check only watched the overall score, and that slipped from 98 to 91. It looked like normal noise.\n\nThat's the trap with AI agents. They're great at telling you they're done. They're not great at knowing when they're wrong. And the checks we build around them are usually built by the same agents.\n\nSo now I have one rule. No check counts until I've watched it catch a real failure. I've logged 77 problems that were hiding behind green checkmarks and every one has a check I've watched fail.\n\nIf you're building with agents, don't ask if your tests pass. Ask when you last saw one fail.",
     "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534073201132339200/",
     "request_id": "63112fa072834693865722ecb21f42ed",
-    "approved_as_is": true
+    "approved_as_is": true,
+    "project": "texas"
   }
 ]
