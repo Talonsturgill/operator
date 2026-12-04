@@ -17,9 +17,22 @@ A draft folder holds
 
 `save` writes draft.json with status awaiting_approval and logs the cover in the art log, so the
 next draft avoids its look. Publishing happens only after Talon says yes, outside this repo's
-scripts, and whoever publishes writes posted.json into the folder. `sync` copies posted folders
-into state/linkedin/posts.json so the next run knows what went out.
+scripts.
+
+A scheduled run has no shared folder, so its draft lives in a private preview page (preview.py)
+and the repo keeps only a pointer to it:
+
+    python3 linkedin/scripts/draft.py record  --folder <draft folder> --artifact <page url>
+    python3 linkedin/scripts/draft.py mark    --date <YYYY-MM-DD> --status posted \
+            --post-url <url> --request-id <id> --caption-file <caption.txt>
+    python3 linkedin/scripts/draft.py mark    --date <YYYY-MM-DD> --status declined --note "<why>"
+
+`record` adds the draft to state/linkedin/drafts.json (date, theme, direction, page, status, never
+the caption, because the repo is public and the draft is not). `mark` closes it, and a posted
+draft goes into state/linkedin/posts.json with its caption. `sync` still copies posted.json from
+draft folders in the shared folder, for drafts made there.
 """
+import os
 import argparse
 import json
 import re
@@ -53,7 +66,15 @@ def config():
 
 
 def drafts_root():
-    return Path(config().get('drafts_root') or DEFAULT_DRAFTS)
+    """The shared folder when this session has it, otherwise a local folder that lasts the run."""
+    root = Path(config().get('drafts_root') or DEFAULT_DRAFTS)
+    if root.parent.exists():
+        return root
+    return Path(os.environ.get('LINKEDIN_DRAFTS') or Path.home() / 'linkedin-drafts')
+
+
+def records():
+    return load(STATE / 'drafts.json', [])
 
 
 def folders(root):
@@ -67,7 +88,9 @@ def folders(root):
 
 def next_folder(root):
     have = folders(root)
-    n = int(have[-1].name.split('-')[1]) + 1 if have else 1
+    n = int(have[-1].name.split('-')[1]) if have else 0
+    dates = {p.get('date') for p in load(STATE / 'posts.json', [])} | {r.get('date') for r in records()}
+    n = max(n, len(dates - {None})) + 1
     return Path(root) / ('post-%d' % n)
 
 
@@ -78,7 +101,50 @@ def waiting(root):
         d = load(f / 'draft.json', None)
         if d and not (f / 'posted.json').exists() and d.get('status') == 'awaiting_approval':
             out.append(dict(d, folder=str(f)))
+    seen = {d.get('date') for d in out}
+    for r in records():
+        if r.get('status') == 'awaiting_approval' and r.get('date') not in seen:
+            out.append(dict(r, folder=''))
     return out
+
+
+def record(folder, artifact):
+    """Point the repo at a saved draft's private preview page. Never stores the caption."""
+    d = load(Path(folder) / 'draft.json', None)
+    if not d or d.get('status') != 'awaiting_approval':
+        return ['%s has no saved draft, run save first' % folder]
+    if not str(artifact).startswith('https://claude.ai/'):
+        return ['the preview page must be a claude.ai link, got %s' % artifact]
+    recs = [r for r in records() if r.get('date') != d['date']]
+    recs.append({'date': d['date'], 'theme': d.get('theme', ''), 'direction': d.get('direction', ''),
+                 'artifact': artifact, 'status': 'awaiting_approval'})
+    (STATE / 'drafts.json').write_text(json.dumps(recs, indent=2) + '\n', encoding='utf-8')
+    return []
+
+
+def mark(date, status, post_url=None, request_id=None, caption_file=None, note=None):
+    recs = records()
+    hit = [r for r in recs if r.get('date') == date]
+    if not hit:
+        return ['no recorded draft dated %s' % date]
+    r = hit[0]
+    if status == 'declined':
+        r.update(status='declined', note=note or '')
+    elif status == 'posted':
+        if not (post_url and request_id and caption_file):
+            return ['posted needs --post-url, --request-id and --caption-file']
+        posts = load(STATE / 'posts.json', [])
+        if post_url not in {p.get('post_url') for p in posts}:
+            posts.append({'date': date, 'theme': r.get('theme', ''), 'direction': r.get('direction', ''),
+                          'artifact': r.get('artifact', ''),
+                          'caption': Path(caption_file).read_text(encoding='utf-8').strip(),
+                          'post_url': post_url, 'request_id': request_id, 'approved_as_is': True})
+            (STATE / 'posts.json').write_text(json.dumps(posts, indent=2) + '\n', encoding='utf-8')
+        r.update(status='posted', post_url=post_url)
+    else:
+        return ['status must be posted or declined']
+    (STATE / 'drafts.json').write_text(json.dumps(recs, indent=2) + '\n', encoding='utf-8')
+    return []
 
 
 def slide_text_problems(text):
@@ -251,6 +317,37 @@ def self_test():
             fails.append('a caption with a semicolon passed')
         if next_folder(tmp).name != 'post-9':
             fails.append('next folder is %s, expected post-9' % next_folder(tmp).name)
+        global STATE
+        real_state, STATE = STATE, tmp / 'state'
+        try:
+            STATE.mkdir()
+            f9 = build('post-9')
+            if not record(f9, 'https://claude.ai/artifact/x'):
+                fails.append('record accepted a folder with no saved draft')
+            (f9 / 'draft.json').write_text(json.dumps({'status': 'awaiting_approval', 'date': '2026-01-09',
+                                                       'theme': '4', 'direction': 'swiss-grid'}))
+            if not record(f9, 'https://example.com/x'):
+                fails.append('record accepted a page off claude.ai')
+            if record(f9, 'https://claude.ai/artifact/x'):
+                fails.append('record refused a saved draft')
+            if 'caption' in (STATE / 'drafts.json').read_text():
+                fails.append('drafts.json holds a caption')
+            if not any(w.get('artifact') for w in waiting(tmp / 'empty')):
+                fails.append('a recorded draft is not listed as waiting')
+            if not run(build('post-10'), theme='4'):
+                fails.append('a theme waiting in drafts.json passed')
+            if next_folder(tmp / 'empty').name != 'post-2':
+                fails.append('next folder ignores recorded drafts')
+            if not mark('2026-01-09', 'posted'):
+                fails.append('mark posted without a post url passed')
+            if mark('2026-01-09', 'posted', 'https://www.linkedin.com/feed/update/u', 'r1',
+                    str(f9 / 'caption.txt')):
+                fails.append('mark posted refused a full record')
+            posts = load(STATE / 'posts.json', [])
+            if len(posts) != 1 or posts[0]['caption'] != good_cap.strip() or waiting(tmp / 'empty'):
+                fails.append('a posted draft did not move into posts.json')
+        finally:
+            STATE = real_state
     src = Path(__file__).read_text(encoding='utf-8')
     banned = ['upload' + x for x in ('-post.com', 'post.com', '_photos', '_document')] + ['url' + 'lib', 'cu' + 'rl']
     if any(b in src.split('def self_test')[0].lower() for b in banned):
@@ -260,19 +357,25 @@ def self_test():
         for f in fails:
             print(' -', f)
         return 1
-    print('self-test passed, 8 red cases and 1 green case')
+    print('self-test passed, 15 red cases and 3 green cases')
     return 0
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--self-test', action='store_true')
-    ap.add_argument('cmd', nargs='?', choices=['next', 'check', 'save', 'sync', 'waiting'])
+    ap.add_argument('cmd', nargs='?', choices=['next', 'check', 'save', 'sync', 'waiting', 'record', 'mark'])
     ap.add_argument('--folder')
     ap.add_argument('--direction')
     ap.add_argument('--theme', default='')
     ap.add_argument('--date')
     ap.add_argument('--root')
+    ap.add_argument('--artifact')
+    ap.add_argument('--status')
+    ap.add_argument('--post-url')
+    ap.add_argument('--request-id')
+    ap.add_argument('--caption-file')
+    ap.add_argument('--note')
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -283,6 +386,15 @@ def main():
     if a.cmd == 'waiting':
         print(json.dumps(waiting(root), indent=2))
         return 0
+    if a.cmd in ('record', 'mark'):
+        if a.cmd == 'record':
+            problems = record(a.folder, a.artifact or '')
+        else:
+            problems = mark(a.date, a.status, a.post_url, a.request_id, a.caption_file, a.note)
+        for p in problems:
+            print(' -', p)
+        print('RED' if problems else 'RECORDED')
+        return 1 if problems else 0
     if a.cmd == 'sync':
         print('synced %d posted drafts' % sync(root))
         return 0

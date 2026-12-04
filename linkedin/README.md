@@ -19,7 +19,7 @@ The gates test themselves first by feeding known-bad input and requiring a red r
 
 ## Drafts
 
-Each draft lives in `/mnt/project-files/linkedin/post-N/` with `caption.txt`, `evidence.json`, `draft.json` and `carousel/`. When a draft goes out, the publishing session writes `posted.json` there and the next run copies it into `state/linkedin/posts.json`.
+Each draft is built in a `post-N/` folder with `caption.txt`, `evidence.json`, `draft.json` and `carousel/`, under `/mnt/project-files/linkedin/` when the session has that folder and in the run's own home folder otherwise. `preview.py build` turns it into a private preview page, the only place a scheduled run's draft lives, and `state/linkedin/drafts.json` lists each page without its caption, because this repo is public. When a draft goes out, `PUBLISH_ON_YES.md` verifies the files against the page and `draft.py mark` adds the post to `state/linkedin/posts.json`.
 
 ## Schedule
 
