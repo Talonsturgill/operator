@@ -73,6 +73,19 @@ def drafts_root():
     return Path(os.environ.get('LINKEDIN_DRAFTS') or Path.home() / 'linkedin-drafts')
 
 
+def project_of(evidence):
+    """Which of Talon's projects the story comes from, read from the evidence sources."""
+    counts = {}
+    for e in evidence or []:
+        m = re.search(r'Talonsturgill/([\w.-]+)', str(e.get('source', '')))
+        if not m:
+            continue
+        name = m.group(1).lower()
+        key = 'texas' if 'texas' in name else 'alaska' if 'alaska' in name else name
+        counts[key] = counts.get(key, 0) + 1
+    return max(counts, key=counts.get) if counts else ''
+
+
 def records():
     return load(STATE / 'drafts.json', [])
 
@@ -117,7 +130,7 @@ def record(folder, artifact):
         return ['the preview page must be a claude.ai link, got %s' % artifact]
     recs = [r for r in records() if r.get('date') != d['date']]
     recs.append({'date': d['date'], 'theme': d.get('theme', ''), 'direction': d.get('direction', ''),
-                 'artifact': artifact, 'status': 'awaiting_approval'})
+                 'project': d.get('project', ''), 'artifact': artifact, 'status': 'awaiting_approval'})
     (STATE / 'drafts.json').write_text(json.dumps(recs, indent=2) + '\n', encoding='utf-8')
     return []
 
@@ -136,7 +149,7 @@ def mark(date, status, post_url=None, request_id=None, caption_file=None, note=N
         posts = load(STATE / 'posts.json', [])
         if post_url not in {p.get('post_url') for p in posts}:
             posts.append({'date': date, 'theme': r.get('theme', ''), 'direction': r.get('direction', ''),
-                          'artifact': r.get('artifact', ''),
+                          'project': r.get('project', ''), 'artifact': r.get('artifact', ''),
                           'caption': Path(caption_file).read_text(encoding='utf-8').strip(),
                           'post_url': post_url, 'request_id': request_id, 'approved_as_is': True})
             (STATE / 'posts.json').write_text(json.dumps(posts, indent=2) + '\n', encoding='utf-8')
@@ -221,8 +234,21 @@ def check_folder(folder, direction, theme, posts, log, thumbs, root):
             if n and n not in ev_numbers and n not in ev_low:
                 problems.append('slide number not found in evidence quotes, ' + token)
 
+    own = load(folder / 'draft.json', {}).get('date')
+    if own:
+        log = [e for e in log if e.get('date') != own]
     if slides:
         problems += ['cover art, ' + p for p in art_gate.check(slides[0], direction, log, thumbs)]
+
+    project = project_of(evidence)
+    others = [d for d in waiting(root) if Path(d['folder']) != folder and d.get('date') != own]
+    before = [(p.get('date', '?'), p.get('project')) for p in posts[-1:]]
+    before += [(d.get('date', '?'), d.get('project')) for d in others]
+    for when, used in before:
+        if project and used == project:
+            problems.append('the story comes from the %s project again, like the %s post or draft, rotate to '
+                            'another project' % (project, when))
+            break
 
     recent = [p.get('theme') for p in posts[-2:]] + [d.get('theme') for d in waiting(root)
                                                      if Path(d['folder']) != folder]
@@ -242,7 +268,7 @@ def save(folder, direction, theme, date, posts, root):
                     STATE / 'art_log.json', STATE / 'thumbs')
     (folder / 'draft.json').write_text(json.dumps({
         'status': 'awaiting_approval', 'date': date, 'theme': str(theme), 'direction': direction,
-        'pdf': str(pdf), 'title': pdf.stem.replace('-', ' '),
+        'project': project_of(load(folder / 'evidence.json', [])), 'pdf': str(pdf), 'title': pdf.stem.replace('-', ' '),
     }, indent=2) + '\n', encoding='utf-8')
     return []
 
@@ -258,6 +284,7 @@ def sync(root):
         d = load(f / 'draft.json', {})
         posts.append({'date': posted.get('date') or d.get('date'), 'theme': d.get('theme', ''),
                       'direction': d.get('direction', ''), 'folder': f.name,
+                      'project': d.get('project') or project_of(load(f / 'evidence.json', [])),
                       'caption': (f / 'caption.txt').read_text(encoding='utf-8').strip(),
                       'post_url': posted.get('post_url'), 'request_id': posted.get('request_id'),
                       'approved_as_is': bool(posted.get('approved_as_is'))})
@@ -272,8 +299,12 @@ def self_test():
     fails = []
     good_cap = copy_gate.GOOD
     good_ev = copy_gate.GOOD_EVIDENCE
+    global STATE
+    outer_state = STATE
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
+        STATE = tmp / 'state'
+        STATE.mkdir()
 
         def build(name, pages=10, size=SIZE, pdf_pages=None, title='A plain title', words=None):
             f = tmp / name
@@ -311,16 +342,18 @@ def self_test():
             fails.append('a banned word on a slide passed')
         if not run(build('post-7'), theme='1', posts=[{'theme': '1', 'caption': 'x'}]):
             fails.append('a repeated theme passed')
+        if project_of(good_ev) and not any('rotate' in p for p in run(
+                build('post-7b'), theme='3', posts=[{'theme': '9', 'project': project_of(good_ev), 'caption': 'x'}])):
+            fails.append('a story from the same project as the last post passed')
         f8 = build('post-8')
         (f8 / 'caption.txt').write_text(good_cap.replace('.', ';', 1), encoding='utf-8')
         if not run(f8):
             fails.append('a caption with a semicolon passed')
         if next_folder(tmp).name != 'post-9':
             fails.append('next folder is %s, expected post-9' % next_folder(tmp).name)
-        global STATE
-        real_state, STATE = STATE, tmp / 'state'
+        real_state = outer_state
         try:
-            STATE.mkdir()
+            STATE.mkdir(exist_ok=True)
             f9 = build('post-9')
             if not record(f9, 'https://claude.ai/artifact/x'):
                 fails.append('record accepted a folder with no saved draft')
@@ -357,7 +390,7 @@ def self_test():
         for f in fails:
             print(' -', f)
         return 1
-    print('self-test passed, 15 red cases and 3 green cases')
+    print('self-test passed, 16 red cases and 3 green cases')
     return 0
 
 

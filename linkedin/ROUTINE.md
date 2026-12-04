@@ -25,7 +25,7 @@ Look at everything since the last post, and at least the last seven days.
 
 ## 2. Pick the story
 
-Choose one story that is Talon's own build, has a concrete event and real numbers, and fits a theme that was not used in the last two posts. If nothing clears that bar, skip this run and report why. Never post about Redhawk, Transform Labs, clients, General RV, pay or Talon's personal life.
+Choose one story that is Talon's own build, has a concrete event and real numbers, fits a theme that was not used in the last two posts, and comes from a different project than the last post and any draft still waiting (the `project` field in `posts.json` and `drafts.json`). When the last one came from Texas AI Docket, start with the Alaska AI repos, and the other way round. If nothing clears that bar, skip this run and report why. Never post about Redhawk, Transform Labs, clients, General RV, pay or Talon's personal life.
 
 ## 3. Evidence
 
@@ -33,7 +33,7 @@ Write `out/evidence.json` as a list of `{"source": ..., "quote": ...}`. Each quo
 
 ## 4. Caption
 
-Write the post for the reader named in the plan, someone who builds with AI or follows it closely and has never seen these projects. Open on a claim worth arguing with, then the story in plain words, never a file, a tool or a name from inside the code. Then run
+Write the post for the reader named in the plan, someone who builds with AI or follows it closely and has never seen these projects. The idea leads and the project stays in the background, as the plan says. Open on a claim worth arguing with, then the story in plain words, never a file, a tool or a name from inside the code. Then run
 
 ```
 python3 linkedin/scripts/copy_gate.py --caption out/caption.txt --evidence out/evidence.json --posts state/linkedin/posts.json

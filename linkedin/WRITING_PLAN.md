@@ -10,6 +10,14 @@ People who build with AI or follow it closely, from engineers wiring up agents t
 
 Employers read LinkedIn too. Texas AI Docket and Alaska AI are always described as Talon's personal projects, in words like "one of my personal projects". Never name an employer, a client, pay or anything private.
 
+## The idea leads, the project stays in the background
+
+Talon writes as a thought leader on AI agents. Each post is about an idea any builder can use, and the project is only where Talon saw it happen. Never open by describing a project, and never spend a sentence explaining what a project does when "my agents" will carry the story. Introduce a project, in a few plain words, at most every other post, and never in two posts in a row. The copy gate enforces the last part.
+
+## Rotate the projects
+
+Talon has two projects to draw on, Texas AI Docket and Alaska AI, and Alaska AI is often the stronger source. Never take the story from the same project as the last post or a draft still waiting for Talon. The draft check reads the project from the evidence sources and enforces this. When the last post came from one project, look in the other first.
+
 ## Who is speaking
 
 Talon is an operator who builds multi-agent systems that run on their own. Talon is never described as doing content automation.
@@ -53,6 +61,7 @@ Learn it fresh every run from Talon's own words. Search Talon's Claude conversat
 * Every number in the post appears in a quote in the evidence file, with its source.
 * At most one link, and only to texasaidocket.com, alaskaaihq.com or Talon's GitHub.
 * No opening and no five word run reused from the last twelve posts.
+* No introducing a project when the last post introduced one.
 
 ## The outsider test, done by the run itself
 

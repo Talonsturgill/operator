@@ -103,6 +103,15 @@ def evidence_text(evidence):
     return '\n'.join(parts)
 
 
+INTRO = [r'personal projects?\b', r'\btracks? ai (decisions|projects)', r'texas ai docket',
+         r'alaska[ .]?ai\b', r'\bmy (public )?website\b']
+
+
+def introduces_project(text):
+    low = text.lower()
+    return any(re.search(rx, low) for rx in INTRO)
+
+
 def ngrams(text, n=5):
     toks = [w.lower().strip(".,'’") for w in words(text)]
     return {' '.join(toks[i:i + n]) for i in range(len(toks) - n + 1)}
@@ -173,6 +182,11 @@ def check(caption, evidence=None, posts=None):
         if not grounded.strip():
             problems.append('evidence has no quotes with sources')
 
+    if posts and introduces_project(text):
+        last = [p for p in posts if p.get('caption')][-1:]
+        if last and introduces_project(last[0]['caption']):
+            problems.append('introduces the project again right after the %s post did' % last[0].get('date', '?'))
+
     if posts:
         opening = ' '.join(w.lower() for w in words(text)[:8])
         mine = ngrams(text)
@@ -238,12 +252,18 @@ def self_test():
     must_fail('insider word', GOOD.replace('daily checkup', 'test harness'), expect='insider word')
     must_fail('commas', GOOD.replace('It was wrong the whole time.', 'It was, frankly, wrong, again, and again, the whole time.'), expect='commas')
     must_fail('insider word, ask box', GOOD.replace("answers people's questions", 'has an ask box'), expect='insider word')
+    must_fail('project intro twice in a row', GOOD.replace('My public website', 'One of my personal projects'),
+              posts=[{'date': '2026-12-02', 'caption': 'One of my personal projects is a team of agents.'}],
+              expect='introduces the project')
+    if check(GOOD.replace('My public website tracks AI projects across Texas and', 'It'),
+             GOOD_EVIDENCE, [{'date': '2026-12-02', 'caption': 'One of my personal projects is a team of agents.'}]):
+        failures.append('caption with no project intro failed after a post that had one')
     if failures:
         print('SELF-TEST FAILED')
         for f in failures:
             print(' -', f)
         return 1
-    print('self-test passed, %d red cases and 1 green case' % 19)
+    print('self-test passed, %d red cases and 2 green cases' % 20)
     return 0
 
 
