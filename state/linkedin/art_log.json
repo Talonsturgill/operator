@@ -6,5 +6,13 @@
     "palette": "phosphor-green",
     "composition": "strip-chart",
     "thumb": "2026-12-03-phosphor-ledger.png"
+  },
+  {
+    "date": "2026-12-04",
+    "direction": "broadsheet-front-page",
+    "medium": "print",
+    "palette": "newsprint",
+    "composition": "columns",
+    "thumb": "2026-12-04-broadsheet-front-page.png"
   }
 ]
