@@ -5,5 +5,5 @@
   "cadence_days": 3,
   "min_days_between_posts": 2,
   "drafts_root": "/mnt/project-files/linkedin",
-  "note": "Runs never publish. Each run saves one draft under drafts_root and stops. A draft goes out only after Talon says yes to that exact caption and carousel, and whoever publishes it writes posted.json into its folder."
+  "note": "Drafts are built under drafts_root when this session has it, otherwise in ~/linkedin-drafts for the run. Talon sees each draft on a private preview page, listed in drafts.json without its caption."
 }
