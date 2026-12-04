@@ -9,5 +9,16 @@
     "request_id": "63112fa072834693865722ecb21f42ed",
     "approved_as_is": true,
     "project": "texas"
+  },
+  {
+    "date": "2026-12-04",
+    "theme": "2",
+    "direction": "broadsheet-front-page",
+    "project": "texas",
+    "artifact": "https://claude.ai/artifact/PMyxTNCa2G9gAfFr5yE6cu",
+    "caption": "A citation proves the quote is real. It says nothing about the sentence wrapped around it and that's where AI agents mislead you. Every claim my agents publish carries an exact quote verified against its source and this week one of them still wrote \u201cthe stability assessment\u201d where the source only said QSA.\n\nIt decoded the letters itself and the source's timeline lists a stability study and QSA as separate steps.\n\nEvery check passed. They asked if the quote was real and never if the sentence matched it.\n\nCitations don't make an agent honest. They make its stretching harder to spot.\n\nNow each sentence gets checked against its own quote.\n\nIf your agents cite sources, read the sentence around the quote.",
+    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7534645084558917633/",
+    "request_id": "8d54eb66c74b4a4abc5169cedb08c949",
+    "approved_as_is": true
   }
 ]
