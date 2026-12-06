@@ -14,5 +14,13 @@
     "palette": "newsprint",
     "composition": "columns",
     "thumb": "2026-12-04-broadsheet-front-page.png"
+  },
+  {
+    "date": "2026-12-06",
+    "direction": "ma-negative-space",
+    "medium": "minimal",
+    "palette": "sumi-black-vermilion",
+    "composition": "single-mark",
+    "thumb": "2026-12-06-ma-negative-space.png"
   }
 ]
