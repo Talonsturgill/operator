@@ -31,5 +31,17 @@
     "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7535186782724734976/",
     "request_id": "660ddf6c6da644dcaa8cf84adc9269c3",
     "approved_as_is": true
+  },
+  {
+    "date": "2026-12-09",
+    "theme": "L5",
+    "direction": "thermal-receipt",
+    "project": "",
+    "story": "https://www.adyen.com/knowledge-hub/retail-trends-bfcm-2026",
+    "artifact": "https://claude.ai/artifact/StMnYHdSfuTWCRTAuWb756",
+    "caption": "AI agents were ready to do our holiday shopping and almost nobody let them pay. Adyen handles payments for big retailers worldwide and agents made under 0.5% of its transactions over Black Friday weekend. Yet 74% of 25,590 people Accenture surveyed would trust a personal AI agent over their best friend to make a purchase.\n\nA third would let it decide and only 9% would let it buy alone. People trust its judgment. They don't trust it with the last click yet.\n\nAn agent earns that like a new hire. It shows what it will do and every yes lengthens the leash. If your agent spends money the approval screen is the most important thing you ship. Next Black Friday goes to the agents easiest to say yes to.",
+    "post_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7536554259379712000/",
+    "request_id": "e29e4050d6c74a4f931fafc8ecc9af9b",
+    "approved_as_is": true
   }
 ]
