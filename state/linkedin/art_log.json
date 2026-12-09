@@ -22,5 +22,13 @@
     "palette": "sumi-black-vermilion",
     "composition": "single-mark",
     "thumb": "2026-12-06-ma-negative-space.png"
+  },
+  {
+    "date": "2026-12-09",
+    "direction": "thermal-receipt",
+    "medium": "object",
+    "palette": "thermal-grey",
+    "composition": "long-vertical",
+    "thumb": "2026-12-09-thermal-receipt.png"
   }
 ]
