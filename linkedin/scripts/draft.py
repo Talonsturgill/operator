@@ -4,12 +4,14 @@
     python3 linkedin/scripts/draft.py --self-test
     python3 linkedin/scripts/draft.py sync
     python3 linkedin/scripts/draft.py next
-    python3 linkedin/scripts/draft.py check --folder /mnt/project-files/linkedin/post-2 --direction swiss-grid --theme 2
-    python3 linkedin/scripts/draft.py save  --folder /mnt/project-files/linkedin/post-2 --direction swiss-grid --theme 2 --date 2026-12-06
+    python3 linkedin/scripts/draft.py check --folder /mnt/project-files/linkedin/post-2 --direction swiss-grid --theme L2
+    python3 linkedin/scripts/draft.py save  --folder /mnt/project-files/linkedin/post-2 --direction swiss-grid --theme L2 --date 2026-12-06
 
 A draft folder holds
     caption.txt            the post text
-    evidence.json          quotes with sources for every number
+    first_comment.txt      the sources, posted as the first comment, never in the post
+    evidence.json          quotes with sources for every number, and the news the post breaks down
+                           as items with an https url and a published date
     carousel/slide-NN.png  9 to 12 pages, 1080 by 1350
     carousel/slides.txt    every word printed on the slides, one slide a line
     carousel/<title>.pdf   the same pages as one PDF, 1080 by 1350 points, with a Title
@@ -54,6 +56,9 @@ SLIDE_NAME = re.compile(r'^slide-(\d{2})\.png$')
 # Caption rules that make no sense for a few words on a slide.
 NOT_FOR_SLIDES = ('too long', 'opening paragraph', 'too many commas', 'question used',
                   'opening repeats', 'reuses', 'number not found', 'evidence has no')
+# The lenses in WRITING_PLAN.md. A post names one, and a lens may not repeat within two posts.
+LENSES = ('L1', 'L2', 'L3', 'L4', 'L5', 'L6')
+STORY_WINDOW = 12   # the same news source may not anchor two posts within this many posts or drafts
 
 
 def load(path, default):
@@ -84,6 +89,12 @@ def project_of(evidence):
         key = 'texas' if 'texas' in name else 'alaska' if 'alaska' in name else name
         counts[key] = counts.get(key, 0) + 1
     return max(counts, key=counts.get) if counts else ''
+
+
+def story_of(evidence):
+    """The news the post breaks down, the first outside source in its evidence."""
+    urls = copy_gate.source_urls(evidence)
+    return urls[0] if urls else ''
 
 
 def records():
@@ -130,7 +141,8 @@ def record(folder, artifact):
         return ['the preview page must be a claude.ai link, got %s' % artifact]
     recs = [r for r in records() if r.get('date') != d['date']]
     recs.append({'date': d['date'], 'theme': d.get('theme', ''), 'direction': d.get('direction', ''),
-                 'project': d.get('project', ''), 'artifact': artifact, 'status': 'awaiting_approval'})
+                 'project': d.get('project', ''), 'story': d.get('story', ''), 'artifact': artifact,
+                 'status': 'awaiting_approval'})
     (STATE / 'drafts.json').write_text(json.dumps(recs, indent=2) + '\n', encoding='utf-8')
     return []
 
@@ -149,7 +161,8 @@ def mark(date, status, post_url=None, request_id=None, caption_file=None, note=N
         posts = load(STATE / 'posts.json', [])
         if post_url not in {p.get('post_url') for p in posts}:
             posts.append({'date': date, 'theme': r.get('theme', ''), 'direction': r.get('direction', ''),
-                          'project': r.get('project', ''), 'artifact': r.get('artifact', ''),
+                          'project': r.get('project', ''), 'story': r.get('story', ''),
+                          'artifact': r.get('artifact', ''),
                           'caption': Path(caption_file).read_text(encoding='utf-8').strip(),
                           'post_url': post_url, 'request_id': request_id, 'approved_as_is': True})
             (STATE / 'posts.json').write_text(json.dumps(posts, indent=2) + '\n', encoding='utf-8')
@@ -168,7 +181,9 @@ def slide_text_problems(text):
     return probs
 
 
-def check_folder(folder, direction, theme, posts, log, thumbs, root):
+def check_folder(folder, direction, theme, posts, log, thumbs, root, today=None):
+    import datetime as dt
+    today = today or dt.date.today().isoformat()
     folder = Path(folder)
     problems = []
     cap = folder / 'caption.txt'
@@ -183,7 +198,14 @@ def check_folder(folder, direction, theme, posts, log, thumbs, root):
         evidence = json.loads(ev.read_text(encoding='utf-8'))
     except ValueError:
         return ['evidence.json is not valid JSON']
-    problems += copy_gate.check(caption, evidence, posts)
+    problems += copy_gate.check(caption, evidence, posts, today)
+    fc = folder / 'first_comment.txt'
+    if not fc.exists():
+        problems.append('first_comment.txt is missing, the sources go in the first comment')
+    else:
+        problems += copy_gate.first_comment_problems(fc.read_text(encoding='utf-8'), evidence)
+    if str(theme) not in LENSES:
+        problems.append('theme must be one of the lenses %s in WRITING_PLAN.md, got %r' % (', '.join(LENSES), theme))
 
     slides = sorted(p for p in car.glob('slide-*.png') if SLIDE_NAME.match(p.name)) if car.exists() else []
     if not PAGES[0] <= len(slides) <= PAGES[1]:
@@ -250,6 +272,14 @@ def check_folder(folder, direction, theme, posts, log, thumbs, root):
                             'another project' % (project, when))
             break
 
+    story = story_of(evidence)
+    earlier = [(p.get('date', '?'), p.get('story')) for p in posts[-STORY_WINDOW:]]
+    earlier += [(r.get('date', '?'), r.get('story')) for r in records()[-STORY_WINDOW:] if r.get('date') != own]
+    for when, used in earlier:
+        if story and used == story:
+            problems.append('the %s post or draft already broke down %s, find new news' % (when, story))
+            break
+
     recent = [p.get('theme') for p in posts[-2:]] + [d.get('theme') for d in waiting(root)
                                                      if Path(d['folder']) != folder]
     if theme and str(theme) in [str(t) for t in recent if t]:
@@ -260,7 +290,7 @@ def check_folder(folder, direction, theme, posts, log, thumbs, root):
 def save(folder, direction, theme, date, posts, root):
     folder = Path(folder)
     problems = check_folder(folder, direction, theme, posts, load(STATE / 'art_log.json', []),
-                            STATE / 'thumbs', root)
+                            STATE / 'thumbs', root, date)
     if problems:
         return problems
     pdf = next((folder / 'carousel').glob('*.pdf'))
@@ -268,7 +298,8 @@ def save(folder, direction, theme, date, posts, root):
                     STATE / 'art_log.json', STATE / 'thumbs')
     (folder / 'draft.json').write_text(json.dumps({
         'status': 'awaiting_approval', 'date': date, 'theme': str(theme), 'direction': direction,
-        'project': project_of(load(folder / 'evidence.json', [])), 'pdf': str(pdf), 'title': pdf.stem.replace('-', ' '),
+        'project': project_of(load(folder / 'evidence.json', [])), 'story': story_of(load(folder / 'evidence.json', [])),
+        'pdf': str(pdf), 'title': pdf.stem.replace('-', ' '),
     }, indent=2) + '\n', encoding='utf-8')
     return []
 
@@ -311,6 +342,7 @@ def self_test():
             (f / 'carousel').mkdir(parents=True)
             (f / 'caption.txt').write_text(good_cap, encoding='utf-8')
             (f / 'evidence.json').write_text(json.dumps(good_ev), encoding='utf-8')
+            (f / 'first_comment.txt').write_text(copy_gate.GOOD_COMMENT, encoding='utf-8')
             ims = []
             for i in range(1, pages + 1):
                 im = Image.new('RGB', size, (20 * i % 255, 90, 160))
@@ -324,8 +356,8 @@ def self_test():
             return f
 
         thumbs = tmp / 'thumbs'
-        def run(f, theme='1', posts=()):
-            return check_folder(f, 'swiss-grid', theme, list(posts), [], thumbs, tmp)
+        def run(f, theme='L1', posts=()):
+            return check_folder(f, 'swiss-grid', theme, list(posts), [], thumbs, tmp, copy_gate.GOOD_TODAY)
 
         if run(build('post-1')):
             fails.append('a good draft went red, ' + '; '.join(run(tmp / 'post-1')))
@@ -340,11 +372,20 @@ def self_test():
         bad_words = ['page ' + chr(96 + i) for i in range(1, 10)] + ['the key pattern', 'one more']
         if not any('slide text' in p for p in run(build('post-6', words=bad_words))):
             fails.append('a banned word on a slide passed')
-        if not run(build('post-7'), theme='1', posts=[{'theme': '1', 'caption': 'x'}]):
+        if not run(build('post-7'), theme='L1', posts=[{'theme': 'L1', 'caption': 'x'}]):
             fails.append('a repeated theme passed')
         if project_of(good_ev) and not any('rotate' in p for p in run(
-                build('post-7b'), theme='3', posts=[{'theme': '9', 'project': project_of(good_ev), 'caption': 'x'}])):
+                build('post-7b'), theme='L3', posts=[{'theme': 'L5', 'project': project_of(good_ev), 'caption': 'x'}])):
             fails.append('a story from the same project as the last post passed')
+        if not any('lenses' in p for p in run(build('post-7c'), theme='3')):
+            fails.append('a theme outside the lenses passed')
+        f7d = build('post-7d')
+        (f7d / 'first_comment.txt').unlink()
+        if not any('first_comment' in p for p in run(f7d)):
+            fails.append('a draft with no first comment passed')
+        if not any('already broke down' in p for p in run(
+                build('post-7e'), theme='L2', posts=[{'theme': 'L5', 'story': story_of(good_ev), 'caption': 'x'}])):
+            fails.append('a draft on news an earlier post already broke down passed')
         f8 = build('post-8')
         (f8 / 'caption.txt').write_text(good_cap.replace('.', ';', 1), encoding='utf-8')
         if not run(f8):
@@ -358,7 +399,7 @@ def self_test():
             if not record(f9, 'https://claude.ai/artifact/x'):
                 fails.append('record accepted a folder with no saved draft')
             (f9 / 'draft.json').write_text(json.dumps({'status': 'awaiting_approval', 'date': '2026-01-09',
-                                                       'theme': '4', 'direction': 'swiss-grid'}))
+                                                       'theme': 'L4', 'direction': 'swiss-grid'}))
             if not record(f9, 'https://example.com/x'):
                 fails.append('record accepted a page off claude.ai')
             if record(f9, 'https://claude.ai/artifact/x'):
@@ -367,7 +408,7 @@ def self_test():
                 fails.append('drafts.json holds a caption')
             if not any(w.get('artifact') for w in waiting(tmp / 'empty')):
                 fails.append('a recorded draft is not listed as waiting')
-            if not run(build('post-10'), theme='4'):
+            if not run(build('post-10'), theme='L4'):
                 fails.append('a theme waiting in drafts.json passed')
             if next_folder(tmp / 'empty').name != 'post-2':
                 fails.append('next folder ignores recorded drafts')
@@ -390,7 +431,7 @@ def self_test():
         for f in fails:
             print(' -', f)
         return 1
-    print('self-test passed, 16 red cases and 3 green cases')
+    print('self-test passed, 20 red cases and 3 green cases')
     return 0
 
 

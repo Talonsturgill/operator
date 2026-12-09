@@ -3,11 +3,13 @@
 
 A post goes out only if this gate passes. It checks the owner's writing rules,
 the slop phrases LinkedIn now buries, privacy lines, grounding of every number
-in the evidence file, and repetition against the posts already published.
+in the evidence file, the news the post breaks down (a real outside source
+published in the last week), self-promotion the owner ruled out, and repetition
+against the posts already published.
 
     python3 linkedin/scripts/copy_gate.py --self-test
     python3 linkedin/scripts/copy_gate.py --caption caption.txt --evidence evidence.json \
-        --posts state/linkedin/posts.json
+        --posts state/linkedin/posts.json --today 2026-12-09
 
 Exit 0 means pass. Any failure prints one line per problem and exits 1.
 The self-test feeds known-bad copy and requires every rule to go red, because
@@ -69,7 +71,22 @@ JARGON = [
 ]
 MAX_COMMAS_PER_100_WORDS = 5   # owner rule: about 10 percent fewer commas than natural
 
-ALLOWED_URL_HOSTS = ('texasaidocket.com', 'alaskaaihq.com', 'github.com/talonsturgill')
+# Owner rule, Dec 9 2026. The personal profile is thought leadership on what is happening in AI.
+# A post never introduces or names Talon's projects and never tells readers that agents find,
+# pick, write or publish stories or posts, because that reads as AI content pumped at them.
+SELF_PROMO = [
+    'personal project', 'side project', 'texas ai docket', 'texasaidocket', 'alaska ai', 'alaskaaihq',
+    'my publication', 'my pipeline', 'my newsroom', 'my agents', 'my bots', 'my website',
+    'my channels', 'my content', 'my posts', 'my brand', 'my startup',
+]
+AGENTS_MAKE_CONTENT = re.compile(
+    r'\b(agents?|bots?|ai|models?|pipelines?)\b[^.!?\n]{0,60}?\b(hunt|find|pick|choose|write|draft|post|publish'
+    r'|produce|generate|make|cover|lead)\w*\b[^.!?\n]{0,40}?\b(stor(?:y|ies)|posts?|headlines?|videos?|content'
+    r'|articles?|carousels?)\b')
+
+# Owner rule, Dec 6 2026. Sources go in the first comment, so the post text holds no link at all.
+OWN_HOSTS = ('texasaidocket.com', 'alaskaaihq.com', 'github.com/talonsturgill', 'claude.ai')
+NEWS_MAX_AGE_DAYS = 7    # a post breaks down something that happened in the last week
 
 NUMBER = re.compile(r'(?<![\w.])\$?\d[\d,]*(?:\.\d+)?%?')
 URL = re.compile(r'https?://\S+|\b[\w-]+\.(?:com|org|net|io|ai|dev|app)\b\S*', re.I)
@@ -103,13 +120,60 @@ def evidence_text(evidence):
     return '\n'.join(parts)
 
 
-INTRO = [r'personal projects?\b', r'\btracks? ai (decisions|projects)', r'texas ai docket',
-         r'alaska[ .]?ai\b', r'\bmy (public )?website\b']
+def news_items(evidence):
+    """Evidence items that come from an outside source with a link, not from Talon's own work."""
+    out = []
+    for e in evidence or []:
+        url = str(e.get('url', ''))
+        if url.startswith('https://') and e.get('quote') and not any(h in url.lower() for h in OWN_HOSTS):
+            out.append(e)
+    return out
 
 
-def introduces_project(text):
-    low = text.lower()
-    return any(re.search(rx, low) for rx in INTRO)
+def news_problems(evidence, today):
+    """The post must break down something real that happened in the last week, read at its source."""
+    import datetime as dt
+    day = dt.date.fromisoformat(str(today))
+    fresh = []
+    for e in news_items(evidence):
+        try:
+            pub = dt.date.fromisoformat(str(e.get('published', ''))[:10])
+        except ValueError:
+            continue
+        if 0 <= (day - pub).days <= NEWS_MAX_AGE_DAYS:
+            fresh.append(e)
+    if not news_items(evidence):
+        return ['evidence has no outside source with an https url, the post must break down real AI news']
+    if not fresh:
+        return ['no outside source was published in the %d days before %s, the news is stale'
+                % (NEWS_MAX_AGE_DAYS, today)]
+    return []
+
+
+def source_urls(evidence):
+    seen = []
+    for e in news_items(evidence):
+        if e['url'] not in seen:
+            seen.append(e['url'])
+    return seen
+
+
+def first_comment_problems(comment, evidence):
+    """The first comment carries the sources, every outside url in the evidence, and follows the
+    character rules outside the links."""
+    probs = []
+    if not comment.strip():
+        return ['first_comment.txt is empty, the sources go there']
+    for u in source_urls(evidence):
+        if u not in comment:
+            probs.append('first comment is missing the source ' + u)
+    bare = URL.sub(' ', comment)
+    for ch, name in BANNED_CHARS.items():
+        if ch in bare:
+            probs.append('first comment has a banned character, ' + name)
+    if any(is_emoji(ch) for ch in comment) or '#' in bare:
+        probs.append('first comment has an emoji or hashtag')
+    return probs
 
 
 def ngrams(text, n=5):
@@ -117,7 +181,7 @@ def ngrams(text, n=5):
     return {' '.join(toks[i:i + n]) for i in range(len(toks) - n + 1)}
 
 
-def check(caption, evidence=None, posts=None):
+def check(caption, evidence=None, posts=None, today=None):
     problems = []
     text = caption.replace('\r\n', '\n').strip()
     low = text.lower()
@@ -164,12 +228,19 @@ def check(caption, evidence=None, posts=None):
     if count and commas * 100.0 / count > MAX_COMMAS_PER_100_WORDS:
         problems.append('too many commas, %d in %d words (max %d per 100)' % (commas, count, MAX_COMMAS_PER_100_WORDS))
 
-    urls = URL.findall(text)
-    if len(urls) > 1:
-        problems.append('more than one link')
-    for u in urls:
-        if not any(h in u.lower() for h in ALLOWED_URL_HOSTS):
-            problems.append('link to a site that is not the owner\'s, ' + u)
+    for u in URL.findall(text):
+        problems.append('link in the post text, sources go in the first comment, ' + u)
+
+    for term in SELF_PROMO:
+        if re.search(r'(?<![\w-])' + re.escape(term), low):
+            problems.append('self-promotion the owner ruled out, ' + term)
+    for sentence in re.split(r'(?<=[.!?])\s+|\n+', low):
+        m = AGENTS_MAKE_CONTENT.search(sentence)
+        own = re.search(r"\b(i|i'm|i've|my|we|we're|our|me|us)\b", sentence)
+        bare_count = re.match(r'\s*(six|five|four|three|two|\d+)\s+(research\s+)?agents?\b', sentence)
+        if m and (own or bare_count):
+            problems.append('tells readers AI makes the owner\'s content, ' + m.group(0))
+            break
 
     if evidence is not None:
         grounded = evidence_text(evidence)
@@ -181,11 +252,8 @@ def check(caption, evidence=None, posts=None):
                 problems.append('number not found in evidence quotes, ' + token)
         if not grounded.strip():
             problems.append('evidence has no quotes with sources')
-
-    if posts and introduces_project(text):
-        last = [p for p in posts if p.get('caption')][-1:]
-        if last and introduces_project(last[0]['caption']):
-            problems.append('introduces the project again right after the %s post did' % last[0].get('date', '?'))
+        if today:
+            problems += news_problems(evidence, today)
 
     if posts:
         opening = ' '.join(w.lower() for w in words(text)[:8])
@@ -203,67 +271,91 @@ def check(caption, evidence=None, posts=None):
 
 
 GOOD = (
-    "For a week, the AI system I built told me each morning everything was working. It was wrong the whole "
-    "time. My public website tracks AI projects across Texas and answers people's questions. When someone "
-    "asked about construction in their county, it quietly stopped reading that county's records, in 58 of 61 "
-    "counties.\n\n"
-    "Its daily checkup only graded the average, which barely moved. Underneath, those answers went from using "
-    "the right records every time to about 1 in 20.\n\n"
-    "AI lies until you enforce it. Now every new check has to catch the real failure before I trust it. If an "
-    "AI tool in your business says all is well, make it prove it can catch something first.\n\n"
-    "A warning light you've never seen turn on is a sticker."
+    "Shoppers now trust AI agents more than their best friends and almost none of them let the agent pay. "
+    "Accenture asked 25,590 people and 74% said they would trust a personal agent over their best friend to "
+    "buy for them. Agents still handled under 0.5% of Adyen's holiday transactions.\n\n"
+    "The gap sits at the moment the agent spends the money.\n\n"
+    "A third of shoppers would hand over the decision if they could approve the choice before the charge. "
+    "Builders who want agents to act should spend the next year on that approval step.\n\n"
+    "Make the yes easy and the rest follows."
 )
-GOOD_EVIDENCE = [{
-    'source': 'Talonsturgill/TexasAIDocket knowledge/shared/GATE_LESSONS.md lesson 73',
-    'quote': 'A whole family of questions went dark for a week. Fifty eight of sixty one (58 of 61) county '
-             'construction questions. construction n=61 sent 4.9% (about 1 in 20).',
-}]
+GOOD_EVIDENCE = [
+    {'source': 'Accenture, Talk to my AI agent', 'url': 'https://www.accenture.com/us-en/insights/consulting/talk-my-ai-agent',
+     'published': '2026-06-11',
+     'quote': 'surveyed a representative sample of 25,590 consumers in 16 countries. nearly three in four (74%) '
+              'would trust a personal AI agent more than their best friend. one in three (32%) are ready to hand '
+              'over purchase decisions'},
+    {'source': 'Adyen, retail trends from Black Friday Cyber Monday 2026',
+     'url': 'https://www.adyen.com/knowledge-hub/retail-trends-bfcm-2026', 'published': '2026-12-02',
+     'quote': "agentic commerce accounted for less than 0.5% of all transactions on Adyen's platform."},
+]
+GOOD_TODAY = '2026-12-09'
+GOOD_COMMENT = ('Sources\nhttps://www.accenture.com/us-en/insights/consulting/talk-my-ai-agent\n'
+                'https://www.adyen.com/knowledge-hub/retail-trends-bfcm-2026')
 
 
 def self_test():
     failures = []
+    reds = [0]
 
-    def must_fail(label, caption, evidence=GOOD_EVIDENCE, posts=None, expect=None):
-        found = check(caption, evidence, posts)
+    def must_fail(label, caption, evidence=GOOD_EVIDENCE, posts=None, expect=None, today=GOOD_TODAY):
+        reds[0] += 1
+        found = check(caption, evidence, posts, today)
         hit = [p for p in found if expect is None or expect in p]
         if not hit:
             failures.append('gate stayed green on ' + label)
 
-    good = check(GOOD, GOOD_EVIDENCE)
+    good = check(GOOD, GOOD_EVIDENCE, None, GOOD_TODAY)
     if good:
         failures.append('known-good post failed, ' + '; '.join(good))
-    must_fail('em dash', GOOD.replace('barely moved.', 'barely moved \u2014 mostly.'), expect='em dash')
-    must_fail('semicolon', GOOD.replace('barely moved.', 'barely moved; it slid.'), expect='semicolon')
-    must_fail('colon', GOOD.replace('barely moved.', 'barely moved: it slid.'), expect='colon')
-    must_fail('pattern', GOOD.replace('a sticker', 'a pattern'), expect='pattern')
-    must_fail('contrast', GOOD.replace("A warning light you've never seen turn on is a sticker.",
-                                       "It's not a warning light, it's a sticker."), expect='construction')
+    must_fail('em dash', GOOD.replace('spends the money.', 'spends the money \u2014 mostly.'), expect='em dash')
+    must_fail('semicolon', GOOD.replace('spends the money.', 'spends the money; it slid.'), expect='semicolon')
+    must_fail('colon', GOOD.replace('spends the money.', 'spends the money: it slid.'), expect='colon')
+    must_fail('pattern', GOOD.replace('the rest follows', 'the pattern follows'), expect='pattern')
+    must_fail('contrast', GOOD.replace('Make the yes easy and the rest follows.',
+                                       "It's not the model, it's the yes."), expect='construction')
     must_fail('emoji', GOOD + ' \U0001F680', expect='emoji')
-    must_fail('question hook', 'Ever wonder why tests lie? ' + GOOD, expect='question')
+    must_fail('question hook', 'Ever wonder why agents never pay? ' + GOOD, expect='question')
     must_fail('short opening', 'Short.\n\n' + GOOD, expect='opening paragraph')
     must_fail('length', GOOD + (' more words here' * 30), expect='too long')
-    must_fail('slop', GOOD.replace('quietly stopped', 'seamlessly stopped'), expect='slop')
-    must_fail('private', GOOD.replace('My public website', 'My Redhawk website'), expect='private')
-    must_fail('ungrounded number', GOOD.replace('58 of 61', '57 of 61'), expect='number not found')
-    must_fail('foreign link', GOOD + ' https://example.com/x', expect='link to a site')
+    must_fail('slop', GOOD.replace('spend the next year', 'seamlessly spend the next year'), expect='slop')
+    must_fail('private', GOOD.replace('Builders who want', 'Redhawk builders who want'), expect='private')
+    must_fail('ungrounded number', GOOD.replace('25,590', '25,591'), expect='number not found')
+    must_fail('any link', GOOD + ' https://www.adyen.com/x', expect='link in the post')
+    must_fail('own link', GOOD + ' texasaidocket.com', expect='link in the post')
     must_fail('hashtag', GOOD + ' #AI', expect='hashtag')
     must_fail('repeat', GOOD, posts=[{'date': '2026-12-02', 'caption': GOOD}], expect='repeats')
-    must_fail('loop reference', GOOD.replace('the AI system I built', 'the adversarial loop I built'), expect='slop')
-    must_fail('insider word', GOOD.replace('daily checkup', 'test harness'), expect='insider word')
-    must_fail('commas', GOOD.replace('It was wrong the whole time.', 'It was, frankly, wrong, again, and again, the whole time.'), expect='commas')
-    must_fail('insider word, ask box', GOOD.replace("answers people's questions", 'has an ask box'), expect='insider word')
-    must_fail('project intro twice in a row', GOOD.replace('My public website', 'One of my personal projects'),
-              posts=[{'date': '2026-12-02', 'caption': 'One of my personal projects is a team of agents.'}],
-              expect='introduces the project')
-    if check(GOOD.replace('My public website tracks AI projects across Texas and', 'It'),
-             GOOD_EVIDENCE, [{'date': '2026-12-02', 'caption': 'One of my personal projects is a team of agents.'}]):
-        failures.append('caption with no project intro failed after a post that had one')
+    must_fail('loop reference', GOOD.replace('Builders who want', 'Adversarial builders who want'), expect='slop')
+    must_fail('insider word', GOOD.replace('that approval step', 'that approval gate'), expect='insider word')
+    must_fail('commas', GOOD.replace('spends the money.', 'spends, frankly, the money, again, and again, and again.'),
+              expect='commas')
+    must_fail('personal project', GOOD.replace('Builders who want', 'In one of my personal projects builders who want'),
+              expect='self-promotion')
+    must_fail('project name', GOOD.replace('Builders who want', 'At Alaska AI builders who want'), expect='self-promotion')
+    must_fail('agents make the content', GOOD.replace('Make the yes easy and the rest follows.',
+              'My research agents hunt AI stories every morning.'), expect='makes the owner')
+    must_fail('agents pick the lead', GOOD.replace('Make the yes easy and the rest follows.',
+              'Six agents pick which story can lead the day.'), expect='makes the owner')
+    must_fail('no outside source', GOOD, evidence=[{'source': 'Talonsturgill/TexasAIDocket README',
+              'quote': GOOD_EVIDENCE[0]['quote'] + ' ' + GOOD_EVIDENCE[1]['quote']}], expect='no outside source')
+    must_fail('stale news', GOOD, today='2026-12-20', expect='stale')
+    if first_comment_problems(GOOD_COMMENT, GOOD_EVIDENCE):
+        failures.append('known-good first comment failed')
+    reds[0] += 2
+    if not first_comment_problems('Sources\nhttps://www.adyen.com/knowledge-hub/retail-trends-bfcm-2026',
+                                  GOOD_EVIDENCE):
+        failures.append('a first comment missing a source passed')
+    if not first_comment_problems(GOOD_COMMENT.replace('Sources', 'Sources; read these'), GOOD_EVIDENCE):
+        failures.append('a first comment with a semicolon passed')
+    if check(GOOD.replace('Make the yes easy and the rest follows.',
+                          'OpenAI says its agents can now write and publish posts.'), GOOD_EVIDENCE, None, GOOD_TODAY):
+        failures.append('news about other companies\' agents writing posts was blocked')
     if failures:
         print('SELF-TEST FAILED')
         for f in failures:
             print(' -', f)
         return 1
-    print('self-test passed, %d red cases and 2 green cases' % 20)
+    print('self-test passed, %d red cases and 3 green cases' % reds[0])
     return 0
 
 
@@ -273,6 +365,7 @@ def main():
     ap.add_argument('--caption')
     ap.add_argument('--evidence')
     ap.add_argument('--posts')
+    ap.add_argument('--today', help='YYYY-MM-DD, the draft date, so the news can be checked for age')
     a = ap.parse_args()
     if a.self_test:
         return self_test()
@@ -284,7 +377,8 @@ def main():
     caption = Path(a.caption).read_text(encoding='utf-8')
     evidence = json.loads(Path(a.evidence).read_text(encoding='utf-8'))
     posts = json.loads(Path(a.posts).read_text(encoding='utf-8')) if a.posts else []
-    problems = check(caption, evidence, posts)
+    import datetime as dt
+    problems = check(caption, evidence, posts, a.today or dt.date.today().isoformat())
     if problems:
         print('COPY GATE RED')
         for p in problems:
