@@ -42,7 +42,7 @@ The test for every draft is whether the reader leaves believing something differ
 * Never repeat an angle, an opening or a news story from a recent post. The checks block a story already used in the last twelve posts or drafts.
 * Never hype and never doom. Never predict without a reason.
 * Never invent a number, a quote, a result, an experience or a feeling. Every claim traces to a source or to something Talon has said.
-* Never put a link in the post. The sources go in the first comment.
+* Never put a link or a source list in the post, and never add a sources comment under it. Talon is a person with a point of view, not a company page citing sources. The evidence file stays as the private record behind every number.
 
 ## Who is speaking
 
@@ -78,9 +78,11 @@ Each post looks at its news through one lens. A lens may not repeat within two p
 * No emojis, no hashtags, no question used as a hook.
 * Under 130 words.
 * The first 250 characters or more are one paragraph with no line break.
+* A few real paragraphs, at most four, each of two or more sentences, with a blank line between them and no line break inside one. A line on its own after every sentence reads as AI slop.
+* Any company, product or person a smart reader outside the field may not know is introduced in plain words the first time it appears, checked against its own site, or the post names the kind of company instead. Run the outsider test below on every name.
 * No buzzwords or slop phrases. The full list is in the gate.
 * No self-promotion. No project names, no "personal project", no "my agents", and no line saying agents make Talon's stories or posts.
-* No link in the post. The sources go in `first_comment.txt`, which must hold every outside source url in the evidence.
+* No link and no source list in the post, and no `first_comment.txt` in the draft folder. The brand pages keep their own first-comment sources rule, which does not apply here.
 * At least one outside source with an https url, published in the seven days before the draft date, in the evidence.
 * No news story reused from the last twelve posts or drafts.
 * Commas stay sparse, at most 5 for every 100 words.
@@ -91,7 +93,7 @@ Each post looks at its news through one lens. A lens may not repeat within two p
 
 ## The outsider test, done by the run itself
 
-The gate catches words. It cannot catch a take that is thin. So before a caption is drafted for Talon, read it as an engineer at another company who builds with agents, then as a founder or executive who follows AI but doesn't code. For each reader ask three things. Do they learn something the headline didn't tell them? Is there a position they could argue with? Would they send it to a colleague? Rewrite until all three are yes. Then read the whole thing aloud. If any part sounds like a news recap, a report, a product page or a robot, rewrite it.
+The gate catches words. It cannot catch a take that is thin. So before a caption is drafted for Talon, read it as an engineer at another company who builds with agents, then as a founder or executive who follows AI but doesn't code. For each reader ask three things. Do they learn something the headline didn't tell them? Is there a position they could argue with? Would they send it to a colleague? Rewrite until all three are yes. Then point at every company, product and person the caption and slides name, and ask whether the founder knows who that is. If not, say plainly what it is or name the kind of company instead. Then read the whole thing aloud. If any part sounds like a news recap, a report, a product page or a robot, rewrite it.
 
 Record the result in the report, one line per reader, saying what they now believe.
 

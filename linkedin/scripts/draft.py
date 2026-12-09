@@ -9,7 +9,8 @@
 
 A draft folder holds
     caption.txt            the post text
-    first_comment.txt      the sources, posted as the first comment, never in the post
+    (no first_comment.txt) a personal post carries no sources comment and no source list, so a
+                           first_comment.txt in the folder turns the check red
     evidence.json          quotes with sources for every number, and the news the post breaks down
                            as items with an https url and a published date
     carousel/slide-NN.png  9 to 12 pages, 1080 by 1350
@@ -55,7 +56,8 @@ SIZE = (1080, 1350)
 SLIDE_NAME = re.compile(r'^slide-(\d{2})\.png$')
 # Caption rules that make no sense for a few words on a slide.
 NOT_FOR_SLIDES = ('too long', 'opening paragraph', 'too many commas', 'question used',
-                  'opening repeats', 'reuses', 'number not found', 'evidence has no')
+                  'opening repeats', 'reuses', 'number not found', 'evidence has no',
+                  'one-sentence paragraph', 'line break inside', 'too many paragraphs')
 # The lenses in WRITING_PLAN.md. A post names one, and a lens may not repeat within two posts.
 LENSES = ('L1', 'L2', 'L3', 'L4', 'L5', 'L6')
 STORY_WINDOW = 12   # the same news source may not anchor two posts within this many posts or drafts
@@ -199,11 +201,8 @@ def check_folder(folder, direction, theme, posts, log, thumbs, root, today=None)
     except ValueError:
         return ['evidence.json is not valid JSON']
     problems += copy_gate.check(caption, evidence, posts, today)
-    fc = folder / 'first_comment.txt'
-    if not fc.exists():
-        problems.append('first_comment.txt is missing, the sources go in the first comment')
-    else:
-        problems += copy_gate.first_comment_problems(fc.read_text(encoding='utf-8'), evidence)
+    if (folder / 'first_comment.txt').exists():
+        problems.append('first_comment.txt is present, a personal post carries no sources comment, delete it')
     if str(theme) not in LENSES:
         problems.append('theme must be one of the lenses %s in WRITING_PLAN.md, got %r' % (', '.join(LENSES), theme))
 
@@ -342,7 +341,6 @@ def self_test():
             (f / 'carousel').mkdir(parents=True)
             (f / 'caption.txt').write_text(good_cap, encoding='utf-8')
             (f / 'evidence.json').write_text(json.dumps(good_ev), encoding='utf-8')
-            (f / 'first_comment.txt').write_text(copy_gate.GOOD_COMMENT, encoding='utf-8')
             ims = []
             for i in range(1, pages + 1):
                 im = Image.new('RGB', size, (20 * i % 255, 90, 160))
@@ -380,9 +378,9 @@ def self_test():
         if not any('lenses' in p for p in run(build('post-7c'), theme='3')):
             fails.append('a theme outside the lenses passed')
         f7d = build('post-7d')
-        (f7d / 'first_comment.txt').unlink()
+        (f7d / 'first_comment.txt').write_text('Sources\nhttps://example.org/a', encoding='utf-8')
         if not any('first_comment' in p for p in run(f7d)):
-            fails.append('a draft with no first comment passed')
+            fails.append('a draft with a sources comment passed')
         if not any('already broke down' in p for p in run(
                 build('post-7e'), theme='L2', posts=[{'theme': 'L5', 'story': story_of(good_ev), 'caption': 'x'}])):
             fails.append('a draft on news an earlier post already broke down passed')
