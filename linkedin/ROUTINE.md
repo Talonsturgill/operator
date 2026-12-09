@@ -33,7 +33,7 @@ Choose one item from the last seven days that the reader cares about, where Talo
 
 Write `out/evidence.json` as a list of `{"source": ..., "url": ..., "published": "YYYY-MM-DD", "quote": ...}`. Each quote is copied verbatim from the source, the source names the publisher and the piece, and the url is the page you read it on. At least one item must be published in the seven days before the draft date. Every number in the post must appear in a quote.
 
-Write `out/first_comment.txt` with a short plain line, then each source url on its own line. It is posted as the first comment after Talon's yes, because sources never go in the post text.
+Write no first comment. A personal post carries no sources comment and no source list, and `draft.py` goes red if a `first_comment.txt` is in the folder. The evidence file is the private record behind every number.
 
 ## 4. Caption
 
@@ -51,7 +51,7 @@ When the gate is green, do the outsider test from the plan. Read the post as an 
 
 The post is a custom PDF carousel of 9 to 12 portrait pages, made for this post alone. Talon's bar is that it looks like an artist spent days on it and never like a template or AI slop.
 
-Make the folder with `python3 linkedin/scripts/draft.py next`, which prints the next free `post-N` folder. Put `caption.txt`, `evidence.json` and `first_comment.txt` there (copy them from `out/`), and build the carousel in `post-N/carousel/`.
+Make the folder with `python3 linkedin/scripts/draft.py next`, which prints the next free `post-N` folder. Put `caption.txt` and `evidence.json` there (copy them from `out/`), and build the carousel in `post-N/carousel/`.
 
 1. Run `python3 linkedin/scripts/art_gate.py allowed` and choose the direction that suits this story best. Write a short `carousel/PHILOSOPHY.md` saying how that direction becomes this deck, in four to six sentences.
 2. Plan the deck before drawing. The cover makes the post's position in a few big words. One idea a page, walking the reader through the breakdown. Real proof is the visual, such as the real numbers and short quotes from the sources. The last page lands the lesson and asks for nothing. Find one visual idea that ties the pages together and changes from page to page, so it reads as one piece that moves when swiped.
@@ -68,7 +68,7 @@ python3 linkedin/scripts/draft.py save --folder <post-N> --direction <id> --them
 python3 linkedin/scripts/preview.py build --folder <post-N> --out ~/preview-<YYYY-MM-DD>
 ```
 
-`save` runs every check again, writes `draft.json` with status `awaiting_approval` and logs the cover so the next post's art avoids it. `build` makes the preview folder, one self-contained `index.html` with the caption, the first comment, every slide and the draft's record, and beside it `draft/` with `caption.txt`, `first_comment.txt`, `draft.json`, `carousel.pdf`, `evidence.json` and `slides.txt`.
+`save` runs every check again, writes `draft.json` with status `awaiting_approval` and logs the cover so the next post's art avoids it. `build` makes the preview folder, one self-contained `index.html` with the caption, every slide and the draft's record, and beside it `draft/` with `caption.txt`, `draft.json`, `carousel.pdf`, `evidence.json` and `slides.txt`.
 
 Publish that folder as a new private page with your artifact tool, publishing from files: `index.html` plus each file under `draft/` at the same path (`draft/caption.txt` and so on), with the cover claim as the title. Artifacts start private to Talon, so only Talon can open it. If the tool refuses the files beside the page, publish `index.html` alone, because it holds everything. Then run
 
@@ -88,7 +88,7 @@ Commit `state/linkedin/` to main of Talonsturgill/operator with a message naming
 
 Open with the result in one sentence, either that a draft is ready for Talon's yes or that the run skipped and why. When drafted, give
 
-* the full caption exactly as written, so it can be read aloud, and the first comment,
+* the full caption exactly as written, so it can be read aloud,
 * what the carousel shows in one or two sentences, and the preview page's link, attached as a link (the shared folder's files can be attached instead only when this session has that folder),
 * one line each on what the outside engineer and the founder now believe,
 * the question "Should I post this to your personal LinkedIn?"

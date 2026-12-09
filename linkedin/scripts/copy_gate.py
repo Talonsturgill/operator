@@ -4,7 +4,8 @@
 A post goes out only if this gate passes. It checks the owner's writing rules,
 the slop phrases LinkedIn now buries, privacy lines, grounding of every number
 in the evidence file, the news the post breaks down (a real outside source
-published in the last week), self-promotion the owner ruled out, and repetition
+published in the last week), self-promotion the owner ruled out, the layout (a few
+real paragraphs of two or more sentences, no links or source lists), and repetition
 against the posts already published.
 
     python3 linkedin/scripts/copy_gate.py --self-test
@@ -24,6 +25,10 @@ from pathlib import Path
 
 MAX_WORDS = 129          # owner rule: captions under 130 words
 MIN_OPENING_CHARS = 250  # owner rule: first 250+ characters are one paragraph
+# Owner rule, Dec 9 2026: "so much spacing looks very like AI slop. I want my post to look like a human
+# wrote it." A post is a few real paragraphs, each of two or more sentences, with no line break inside one.
+MIN_SENTENCES_PER_PARAGRAPH = 2
+MAX_PARAGRAPHS = 4
 
 BANNED_CHARS = {
     '—': 'em dash', '–': 'en dash', '‒': 'figure dash', '―': 'horizontal bar',
@@ -84,7 +89,10 @@ AGENTS_MAKE_CONTENT = re.compile(
     r'|produce|generate|make|cover|lead)\w*\b[^.!?\n]{0,40}?\b(stor(?:y|ies)|posts?|headlines?|videos?|content'
     r'|articles?|carousels?)\b')
 
-# Owner rule, Dec 6 2026. Sources go in the first comment, so the post text holds no link at all.
+# Owner rule, Dec 9 2026: "I'm a personal thought leader. not a company page citing sources." A personal post
+# holds no link and no source list, and no sources comment goes under it. The evidence file stays as the
+# private grounding for every number. The brand pages keep their own first-comment sources rule.
+SOURCE_LINE = re.compile(r'^\s*(sources?|via|references?|links?)\b', re.I | re.M)
 OWN_HOSTS = ('texasaidocket.com', 'alaskaaihq.com', 'github.com/talonsturgill', 'claude.ai')
 NEWS_MAX_AGE_DAYS = 7    # a post breaks down something that happened in the last week
 
@@ -158,27 +166,30 @@ def source_urls(evidence):
     return seen
 
 
-def first_comment_problems(comment, evidence):
-    """The first comment carries the sources, every outside url in the evidence, and follows the
-    character rules outside the links."""
-    probs = []
-    if not comment.strip():
-        return ['first_comment.txt is empty, the sources go there']
-    for u in source_urls(evidence):
-        if u not in comment:
-            probs.append('first comment is missing the source ' + u)
-    bare = URL.sub(' ', comment)
-    for ch, name in BANNED_CHARS.items():
-        if ch in bare:
-            probs.append('first comment has a banned character, ' + name)
-    if any(is_emoji(ch) for ch in comment) or '#' in bare:
-        probs.append('first comment has an emoji or hashtag')
-    return probs
-
-
 def ngrams(text, n=5):
     toks = [w.lower().strip(".,'’") for w in words(text)]
     return {' '.join(toks[i:i + n]) for i in range(len(toks) - n + 1)}
+
+
+def sentences(paragraph):
+    return [x for x in re.split(r'(?<=[.!?])\s+', paragraph.strip()) if x.strip()]
+
+
+def paragraph_problems(text):
+    """A few real paragraphs, each of two or more sentences. Blocks the one-line-per-paragraph layout
+    and lines stacked under each other with single line breaks."""
+    probs = []
+    paras = [x for x in re.split(r'\n\s*\n', text) if x.strip()]
+    if len(paras) > MAX_PARAGRAPHS:
+        probs.append('too many paragraphs, %d (a post is a few real paragraphs, max %d)' % (len(paras), MAX_PARAGRAPHS))
+    for i, para in enumerate(paras, 1):
+        if '\n' in para.strip():
+            probs.append('line break inside paragraph %d, write it as one block of sentences' % i)
+        n = len(sentences(para))
+        if n < MIN_SENTENCES_PER_PARAGRAPH:
+            probs.append('one-sentence paragraph, paragraph %d needs %d or more sentences'
+                         % (i, MIN_SENTENCES_PER_PARAGRAPH))
+    return probs
 
 
 def check(caption, evidence=None, posts=None, today=None):
@@ -202,6 +213,7 @@ def check(caption, evidence=None, posts=None, today=None):
     if len(first_para) < MIN_OPENING_CHARS:
         problems.append('opening paragraph is %d characters before a line break (needs %d)'
                         % (len(first_para), MIN_OPENING_CHARS))
+    problems += paragraph_problems(text)
     first_sentence = re.split(r'(?<=[.!?])\s', text, maxsplit=1)[0]
     if first_sentence.rstrip().endswith('?') or '?' in text[:MIN_OPENING_CHARS]:
         problems.append('question used as the hook')
@@ -229,7 +241,9 @@ def check(caption, evidence=None, posts=None, today=None):
         problems.append('too many commas, %d in %d words (max %d per 100)' % (commas, count, MAX_COMMAS_PER_100_WORDS))
 
     for u in URL.findall(text):
-        problems.append('link in the post text, sources go in the first comment, ' + u)
+        problems.append('link in the post text, a personal post carries no links or sources, ' + u)
+    if SOURCE_LINE.search(text):
+        problems.append('source list in the post, a personal post carries no sources')
 
     for term in SELF_PROMO:
         if re.search(r'(?<![\w-])' + re.escape(term), low):
@@ -273,11 +287,12 @@ def check(caption, evidence=None, posts=None, today=None):
 GOOD = (
     "Shoppers now trust AI agents more than their best friends and almost none of them let the agent pay. "
     "Accenture asked 25,590 people and 74% said they would trust a personal agent over their best friend to "
-    "buy for them. Agents still handled under 0.5% of Adyen's holiday transactions.\n\n"
-    "The gap sits at the moment the agent spends the money.\n\n"
-    "A third of shoppers would hand over the decision if they could approve the choice before the charge. "
-    "Builders who want agents to act should spend the next year on that approval step.\n\n"
-    "Make the yes easy and the rest follows."
+    "buy for them. Agents still handled under 0.5% of the holiday transactions at Adyen, a payments company "
+    "that serves big retailers.\n\n"
+    "The gap sits at the moment the agent spends the money. A third of shoppers would hand over the decision "
+    "if they could approve the choice before the charge.\n\n"
+    "Builders who want agents to act should spend the next year on that approval step. Make the yes easy and "
+    "the rest follows."
 )
 GOOD_EVIDENCE = [
     {'source': 'Accenture, Talk to my AI agent', 'url': 'https://www.accenture.com/us-en/insights/consulting/talk-my-ai-agent',
@@ -290,8 +305,6 @@ GOOD_EVIDENCE = [
      'quote': "agentic commerce accounted for less than 0.5% of all transactions on Adyen's platform."},
 ]
 GOOD_TODAY = '2026-12-09'
-GOOD_COMMENT = ('Sources\nhttps://www.accenture.com/us-en/insights/consulting/talk-my-ai-agent\n'
-                'https://www.adyen.com/knowledge-hub/retail-trends-bfcm-2026')
 
 
 def self_test():
@@ -339,14 +352,15 @@ def self_test():
     must_fail('no outside source', GOOD, evidence=[{'source': 'Talonsturgill/TexasAIDocket README',
               'quote': GOOD_EVIDENCE[0]['quote'] + ' ' + GOOD_EVIDENCE[1]['quote']}], expect='no outside source')
     must_fail('stale news', GOOD, today='2026-12-20', expect='stale')
-    if first_comment_problems(GOOD_COMMENT, GOOD_EVIDENCE):
-        failures.append('known-good first comment failed')
-    reds[0] += 2
-    if not first_comment_problems('Sources\nhttps://www.adyen.com/knowledge-hub/retail-trends-bfcm-2026',
-                                  GOOD_EVIDENCE):
-        failures.append('a first comment missing a source passed')
-    if not first_comment_problems(GOOD_COMMENT.replace('Sources', 'Sources; read these'), GOOD_EVIDENCE):
-        failures.append('a first comment with a semicolon passed')
+    must_fail('one-sentence paragraphs', GOOD.replace('. A third', '.\n\nA third').replace(
+        'step. Make', 'step.\n\nMake'), expect='one-sentence paragraph')
+    must_fail('stacked lines', GOOD.replace('. A third', '.\nA third'), expect='line break inside')
+    must_fail('too many paragraphs', GOOD + '\n\nOne more block here. It adds a second sentence.\n\n'
+              'And another block. With two sentences.', expect='too many paragraphs')
+    must_fail('source list', GOOD + ' Sources are Accenture and Adyen.\n\nSources. Accenture and Adyen.',
+              expect='source list')
+    if paragraph_problems('One sentence here. Then 0.5% of sales. Then a third.'):
+        failures.append('a decimal inside a sentence split a paragraph')
     if check(GOOD.replace('Make the yes easy and the rest follows.',
                           'OpenAI says its agents can now write and publish posts.'), GOOD_EVIDENCE, None, GOOD_TODAY):
         failures.append('news about other companies\' agents writing posts was blocked')

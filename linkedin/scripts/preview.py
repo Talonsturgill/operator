@@ -16,7 +16,6 @@ build writes
     draft/carousel.pdf    the PDF to post, the draft's own when it fits in one read (under 4 MB),
                           otherwise rebuilt from the slides on the page
     draft/caption.txt     the caption, byte for byte
-    draft/first_comment.txt  the sources, posted as the first comment right after the post
     draft/draft.json      status, date, theme, direction, title, slide count, sha256 of both files
     draft/evidence.json   the quotes behind every number
     draft/slides.txt      every word on the slides
@@ -93,18 +92,12 @@ def build(folder, out):
         pdf_from = 'slides on the page'
     shutil.copyfile(folder / 'caption.txt', out / 'draft' / 'caption.txt')
     for src, dst in ((folder / 'evidence.json', 'evidence.json'),
-                     (folder / 'first_comment.txt', 'first_comment.txt'),
                      (folder / 'carousel' / 'slides.txt', 'slides.txt')):
         if src.exists():
             shutil.copyfile(src, out / 'draft' / dst)
     meta = {k: v for k, v in draft.items() if k != 'pdf'}
-    comment = ''
-    if (folder / 'first_comment.txt').exists():
-        comment = (folder / 'first_comment.txt').read_text(encoding='utf-8')
     meta.update(title=title, slides=len(pngs), jpeg_quality=quality, pdf_from=pdf_from,
                 caption_sha256=sha(out / 'draft' / 'caption.txt'), pdf_sha256=sha(pdf))
-    if comment:
-        meta['first_comment'] = comment
     (out / 'draft' / 'draft.json').write_text(json.dumps(meta, indent=1) + '\n', encoding='utf-8')
     record = json.dumps(dict(meta, caption=caption), ensure_ascii=True).replace('</', '<\\/')
     paras = ''.join('<p>%s</p>' % html.escape(p).replace('\n', '<br>')
@@ -114,8 +107,6 @@ def build(folder, out):
     page = PAGE.replace('{TITLE}', html.escape(title)) \
                .replace('{DATE}', html.escape(meta.get('date', ''))) \
                .replace('{CAPTION}', paras).replace('{N}', str(len(pngs))) \
-               .replace('{COMMENT}', ('<p class="fc"><b>First comment</b><br>%s</p>'
-                                      % html.escape(comment.strip()).replace('\n', '<br>')) if comment else '') \
                .replace('{RECORD}', record).replace('{SLIDES}', figs)
     (out / 'index.html').write_text(page, encoding='utf-8')
     return out
@@ -170,7 +161,6 @@ h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:ba
 .meta{color:var(--mute);font-size:14px;margin:0 0 28px}
 .cap{max-width:62ch;border-left:2px solid var(--line);padding-left:20px;margin-bottom:36px}
 .cap p{margin:0 0 14px}
-.fc{color:var(--mute);font-size:15px;border-top:1px solid var(--line);padding-top:12px;overflow-wrap:anywhere}
 .row{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px}
 .row img{flex:none;width:min(78vw,420px);aspect-ratio:1080/1350;scroll-snap-align:start;border:1px solid var(--line);background:#fff}
 nav{display:flex;gap:10px;margin:14px 0}
@@ -180,7 +170,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 </style></head><body><main>
 <h1>{TITLE}</h1>
 <p class="meta">LinkedIn draft for {DATE}, {N} pages, waiting for your yes. Nothing has been posted.</p>
-<div class="cap">{CAPTION}{COMMENT}</div>
+<div class="cap">{CAPTION}</div>
 <div class="row" id="row">{SLIDES}</div>
 <script type="application/json" id="draft">{RECORD}</script>
 <nav><button id="prev" type="button">Previous</button><button id="next" type="button">Next</button></nav>
@@ -211,7 +201,8 @@ def self_test():
         idx = (out / 'index.html').read_text(encoding='utf-8')
         assert 'First paragraph &amp; more &lt;/script&gt;.' in idx and idx.count('<img ') == 9, 'page content'
         assert (out / 'draft' / 'caption.txt').read_bytes() == (f / 'caption.txt').read_bytes(), 'caption bytes'
-        assert (out / 'draft' / 'first_comment.txt').exists() and 'https://example.org/a' in idx, 'first comment'
+        assert not (out / 'draft' / 'first_comment.txt').exists() and 'https://example.org/a' not in idx \
+            and 'First comment' not in idx, 'a personal post shows no sources comment'
         meta = json.loads((out / 'draft' / 'draft.json').read_text())
         assert meta['slides'] == 9 and 'pdf' not in meta and meta['pdf_from'] == 'draft', 'meta'
         assert sha(out / 'draft' / 'carousel.pdf') == sha(f / 'carousel' / 'a-test-title.pdf'), 'own pdf kept'
